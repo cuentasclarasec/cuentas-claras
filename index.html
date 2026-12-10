@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cuentas Claras">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -214,6 +215,44 @@ details summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--mute
 .auth-card{width:100%;max-width:420px;padding:24px;box-shadow:var(--shadow)}
 body.auth-mode .rail,body.auth-mode .tabbar{display:none!important}
 body.auth-mode .main{padding-bottom:24px}
+/* phone comfort: bigger touch targets, no zoom on inputs, compact stat tiles, quick-add sheet */
+html{-webkit-tap-highlight-color:transparent}
+.input{font-size:16px}
+.sheet{overscroll-behavior:contain;touch-action:pan-y}
+.tab,.scan-fab{user-select:none;-webkit-user-select:none}
+.tab{min-height:48px;justify-content:flex-end}
+.fab-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--accent);background:none;border:0;padding:0;cursor:pointer}
+.fab-wrap .scan-fab{pointer-events:none}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick .q{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 14px;border-radius:18px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;position:relative;min-height:104px;font-weight:800;font-size:15px}
+.quick .q input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.quick .q span{font-size:12.5px;font-weight:500;color:var(--muted)}
+.quick .q .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.quick .q.out .ico{background:var(--bad-soft);color:var(--bad)}
+.quick .q.in .ico{background:var(--accent-soft);color:var(--good)}
+.quick .q.cam{background:linear-gradient(150deg,var(--hero-2),var(--hero-1));color:#fff;border-color:transparent}
+.quick .q.cam span{color:#CFE3D9}
+.quick .q.cam .ico{background:rgba(255,255,255,.12);color:var(--hero-gold)}
+.quick .q.tr .ico{background:var(--surface-2);color:var(--fg)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+@media (max-width:979px){
+  .topbar #add-tx{display:none}
+  .month-switch button{width:38px;height:38px}
+  .btn.sm{min-height:38px}
+  .icon-btn{width:42px;height:42px}
+  .chip{padding:8px 12px}
+}
+@media (max-width:719px){
+  .grid.g3{grid-template-columns:1fr;gap:8px}
+  .grid.g3>.card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px}
+  .grid.g3>.card>.num{margin-top:0!important;font-size:21px!important;white-space:nowrap}
+  .table{font-size:13px}
+  .table th,.table td{padding:8px 5px}
+}
+@media (max-width:430px){
+  .topbar.many .brand b{display:none}
+}
+@media (display-mode:standalone){ .no-standalone{display:none!important} }
 </style>
 
 </head>
@@ -281,6 +320,8 @@ const I = {
   sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  minus:'<path d="M5 12h14"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
 };
 const ic = (n,extra="") => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${I[n]}</svg>`;
@@ -605,11 +646,24 @@ function nextDue(dueDay){
 
 /* ---------- ui primitives ---------- */
 function toast(msg){ const r=$("#toast-root"); r.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`; clearTimeout(toast.t); toast.t=setTimeout(()=>r.innerHTML="",2600); }
-function closeSheet(){ $("#sheet-root").innerHTML=""; }
+/* The phone's back button closes an open window instead of leaving the app */
+let sheetHist=false, ignorePop=0;
+function closeSheet(){
+  $("#sheet-root").innerHTML="";
+  if(sheetHist) setTimeout(()=>{ if(sheetHist && !$("#sheet-root").firstChild){ sheetHist=false; ignorePop++; history.back(); } },0);
+}
+function wireSwipe(sh){
+  let y0=null, dy=0;
+  sh.addEventListener("touchstart",e=>{ if(sh.scrollTop>0 || e.target.closest("input,select,textarea,.chips.scroll,.chart-box,[style*='overflow-x']")) { y0=null; return; } y0=e.touches[0].clientY; dy=0; },{passive:true});
+  sh.addEventListener("touchmove",e=>{ if(y0==null) return; dy=e.touches[0].clientY-y0; if(dy>0){ sh.style.transition="none"; sh.style.transform=`translateY(${dy}px)`; } },{passive:true});
+  sh.addEventListener("touchend",()=>{ if(y0==null) return; sh.style.transition="transform .2s"; if(dy>110){ sh.style.transform="translateY(100%)"; setTimeout(closeSheet,180); } else sh.style.transform=""; y0=null; });
+}
 function openSheet(title, body, mount){
   const root=$("#sheet-root");
+  if(!sheetHist){ try{ history.pushState({sheet:1},"",location.href); sheetHist=true; }catch{} }
   root.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="grab"></div><div class="sheet-head"><h2>${esc(title)}</h2><button class="icon-btn" id="sheet-x" aria-label="Cerrar">${ic("close")}</button></div><div id="sheet-body">${body}</div></div></div>`;
   $("#sheet-x").onclick=closeSheet;
+  if(matchMedia("(max-width:719px)").matches) wireSwipe(root.querySelector(".sheet"));
   $("#scrim").addEventListener("click",e=>{ if(e.target.id==="scrim") closeSheet(); });
   mount && mount($("#sheet-body"));
 }
@@ -643,7 +697,7 @@ async function startReal(){
 
 /* ---------- navigation ---------- */
 const NAV = [["home","Inicio","home"],["movs","Movimientos","list"],["cuentas","Cuentas","wallet"],["deudas","Deudas","debt"],["plan","Plan de deudas","flag"],["presupuestos","Presupuestos","target"],["reportes","Reportes","report"]];
-function go(v){ S.view=v; try{ history.replaceState(null,"","#"+v); }catch{} render(); window.scrollTo({top:0}); }
+function go(v){ if(v!==S.view){ S.view=v; try{ history.pushState(null,"","#"+v); }catch{} } render(); window.scrollTo({top:0}); }
 function renderNav(){
   const cur=S.view;
   $("#rail").innerHTML = `<div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div>` +
@@ -655,19 +709,60 @@ function renderNav(){
   $("#tabbar").innerHTML = [
     `<button class="tab" data-go="home" ${cur==="home"?'aria-current="page"':""}>${ic("home")}Inicio</button>`,
     `<button class="tab" data-go="movs" ${cur==="movs"?'aria-current="page"':""}>${ic("list")}Movimientos</button>`,
-    `<button class="scan-fab" data-scan aria-label="Escanear factura">${ic("scan")}</button>`,
+    `<button class="fab-wrap" data-quick aria-label="Agregar gasto, ingreso o factura"><span class="scan-fab">${ic("plus")}</span></button>`,
     `<button class="tab" data-go="cuentas" ${cur==="cuentas"?'aria-current="page"':""}>${ic("wallet")}Cuentas</button>`,
     `<button class="tab" data-more ${inMore?'aria-current="page"':""}>${ic("more")}Más</button>`,
   ].join("");
   document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   document.querySelectorAll("[data-scan]").forEach(b=>b.onclick=()=>ensureReal(openScan));
   document.querySelectorAll("[data-more]").forEach(b=>b.onclick=openMore);
+  document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>ensureReal(openQuick));
   document.querySelectorAll("[data-backup]").forEach(b=>b.onclick=openBackup);
   document.querySelectorAll("[data-account]").forEach(b=>b.onclick=openAccount);
 }
 function openMore(){
-  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["plan","Plan para salir de deudas","Cuánto te sobra, a qué deuda pagar y cuándo terminas","flag"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"],...(S.user?[["account","Mi cuenta","Tu correo, contraseña y cerrar sesión","user"]]:[])].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
-    b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{ closeSheet(); if(x.dataset.m==="backup") openBackup(); else if(x.dataset.m==="account") openAccount(); else go(x.dataset.m); });
+  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["plan","Plan para salir de deudas","Cuánto te sobra, a qué deuda pagar y cuándo terminas","flag"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"],...(S.user?[["account","Mi cuenta","Tu correo, contraseña y cerrar sesión","user"]]:[]),...(isStandalone()?[]:[["install","Instalar en el celular","Tenla como app en tu pantalla de inicio","phone"]])].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
+    b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{ closeSheet(); if(x.dataset.m==="backup") openBackup(); else if(x.dataset.m==="install") openInstall(); else if(x.dataset.m==="account") openAccount(); else go(x.dataset.m); });
+  });
+}
+
+/* ---------- quick add (the + button) ---------- */
+function openQuick(){
+  const bills=S.demo?[]:monthBills().filter(b=>!b.paid).slice(0,4);
+  openSheet("¿Qué quieres anotar?", `<div class="quick">
+    <button class="q out" data-q="gasto"><div class="ico">${ic("minus")}</div>Gasto<span>Lo que pagaste</span></button>
+    <button class="q in" data-q="ingreso"><div class="ico">${ic("plus")}</div>Ingreso<span>Lo que recibiste</span></button>
+    <label class="q cam"><input type="file" accept="image/*" capture="environment" id="q-cam"><div class="ico">${ic("camera")}</div>Foto de factura<span>Abre la cámara</span></label>
+    <button class="q tr" data-q="more"><div class="ico">${ic("file")}</div>Más opciones<span>Galería, XML del SRI, transferir</span></button>
+  </div>
+  ${bills.length?`<h3 style="font-size:14px;margin:18px 2px 4px">Pagos pendientes de ${esc(MONTHS[new Date().getMonth()])}</h3><div class="list">${bills.map(b=>`<div class="tx" style="cursor:default"><div class="badge" style="background:${b.days<0||b.days<=3?"var(--bad)":"var(--c3)"}">${esc(b.day)}</div><div class="meta"><b>${esc(b.name)}</b><span>${esc(money(b.amount))}${b.days<0?" · vencido":b.days===0?" · vence hoy":""}</span></div>${b.kind==="debt"?`<button class="btn primary sm" data-qpay="${esc(b.id)}">Pagar</button>`:`<button class="btn primary sm" data-qbill="${esc(b.key)}">Ya pagué</button>`}</div>`).join("")}</div>`:""}`, b=>{
+    b.querySelectorAll("[data-q]").forEach(x=>x.onclick=()=>{ const q=x.dataset.q; closeSheet(); if(q==="more") openScanMore(); else openTx(null,q); });
+    b.querySelector("#q-cam").onchange=e=>{ const f=e.target.files?.[0]; if(f) scanImage(f); };
+    b.querySelectorAll("[data-qbill]").forEach(x=>x.onclick=()=>{ closeSheet(); openBillPay(x.dataset.qbill); });
+    b.querySelectorAll("[data-qpay]").forEach(x=>x.onclick=()=>{ closeSheet(); const d=items().get(x.dataset.qpay); if(d) openPay({id:x.dataset.qpay,...d}); });
+  });
+}
+function openScanMore(){
+  openScan();
+  const box=$("#sheet-body .scan-opts"); if(!box) return;
+  const tr=document.createElement("button"); tr.type="button"; tr.className="scan-opt"; tr.innerHTML=`<div class="ico">${ic("swap")}</div><div><b>Transferir entre cuentas</b><span>Pasar plata del banco a efectivo, pagar la tarjeta…</span></div>`;
+  tr.onclick=()=>{ closeSheet(); openTransfer(); }; box.appendChild(tr);
+}
+
+/* ---------- install on the home screen ---------- */
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); installEvt=e; });
+window.addEventListener("appinstalled",()=>{ installEvt=null; toast("Listo. Ya tienes Cuentas Claras en tu pantalla de inicio."); });
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+function openInstall(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  openSheet("Instalar en el celular", `<div class="form">
+    <p class="muted" style="margin:0">Así abres Cuentas Claras con un toque, a pantalla completa, como cualquier app. Tus datos son los mismos.</p>
+    ${installEvt?`<button class="btn primary block" id="in-go">${ic("download")}Instalar ahora</button>`:""}
+    ${ios?`<ol class="steps"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Agregar a inicio</b> y toca <b>Agregar</b>.</li></ol>`
+         :`<ol class="steps"><li>Abre esta página en <b>Chrome</b>.</li><li>Toca los <b>tres puntos ⋮</b> arriba a la derecha.</li><li>Elige <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</li></ol>`}
+  </div>`, b=>{
+    const g=b.querySelector("#in-go"); if(g) g.onclick=async()=>{ const e=installEvt; installEvt=null; closeSheet(); try{ await e.prompt(); }catch{} };
   });
 }
 
@@ -676,7 +771,8 @@ function topbar(title, actions=""){
   const np = S.user ? Object.keys(pend()).length : 0;
   const sync = S.mode==="local" ? `<span class="sync"><i></i>Guardado en este dispositivo</span>` : S.user ? `<span class="sync${np?" local":""}"><i></i>${np?"Pendiente de guardar en tu cuenta":"Guardado en tu cuenta"}</span>` : "";
   const me = S.user ? `<button class="icon-btn" data-account aria-label="Mi cuenta" title="Mi cuenta" style="font-weight:800;font-size:13px">${esc(initials(S.user.user_metadata?.name||S.user.email))}</button>` : "";
-  return `<div class="topbar"><div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div><div class="row" style="margin-left:auto">${actions}${me}</div></div>
+  const many=(actions.match(/<button/g)||[]).length>1;
+  return `<div class="topbar${many?" many":""}"><div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div><div class="row" style="margin-left:auto">${actions}${me}</div></div>
   <div class="row between"><div><div class="eyebrow">${sync}</div><h1 class="page-title">${esc(title)}</h1></div></div>`;
 }
 function demoBanner(){
@@ -1225,11 +1321,12 @@ function mountTxForm(b, t, opts, onSave){
   const d=b.querySelector("#tx-del");
   if(d) d.onclick=()=>{ b.querySelector("#del-confirm").innerHTML=`<div class="banner" style="margin-top:8px"><span>¿Eliminar este movimiento? No se puede deshacer.</span><button type="button" class="btn danger sm" id="del-yes">Sí, eliminar</button></div>`; b.querySelector("#del-yes").onclick=async()=>{ await del(t.id); if(t.hasImg) delImg(t.id); closeSheet(); toast("Movimiento eliminado"); }; };
 }
-function openTx(t){
+function openTx(t, presetType){
   if(t && t.type==="transfer"){ openTransfer(t); return; }
   if(t && S.demo){ ensureReal(()=>{}); return; }
-  const isNew=!t; t=t||{type:"gasto",date:todayISO()};
+  const isNew=!t; t=t||{type:presetType||"gasto",date:todayISO()};
   openSheet(isNew?"Nuevo movimiento":"Editar movimiento", txForm(t,{isNew}), async b=>{
+    if(isNew) setTimeout(()=>{ const a=b.querySelector("#tx-amount"); if(a && !a.value) a.focus(); },320);
     mountTxForm(b,t,{isNew},async data=>{
       const id=t.id||uid("tx");
       if(!t.id) data.createdAt=Date.now(), data.source=data.source||"manual";
@@ -1659,9 +1756,16 @@ function openBackup(){
 
 /* ---------- boot ---------- */
 const h=(location.hash||"").slice(1); if(["home","movs","cuentas","deudas","plan","presupuestos","reportes"].includes(h)) S.view=h;
+window.addEventListener("popstate",()=>{
+  if(ignorePop){ ignorePop--; return; }
+  if(sheetHist){ sheetHist=false; $("#sheet-root").innerHTML=""; return; }
+  const v=(location.hash||"#home").slice(1); if(NAV.some(n=>n[0]===v) && v!==S.view){ S.view=v; render(); }
+});
 window.addEventListener("hashchange",()=>{ const v=location.hash.slice(1); if(v && v!==S.view && NAV.some(n=>n[0]===v)){ S.view=v; render(); } });
+const ACTIONS={"nuevo-gasto":()=>openTx(null,"gasto"),"nuevo-ingreso":()=>openTx(null,"ingreso"),"escanear":openScan,"agregar":openQuick};
+const act=ACTIONS[h];
 render();
-initStore();
+initStore().then(()=>{ if(act && S.mode!=="auth"){ try{ history.replaceState(null,"","#home"); }catch{} ensureReal(act); } });
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
