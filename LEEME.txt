@@ -1,0 +1,14 @@
+Cuentas Claras - version independiente (no necesita Claude)
+
+Para publicarla gratis:
+1. Descomprime cuentas-claras.zip (queda una carpeta "cuentas-claras").
+2. Entra a https://app.netlify.com/drop en la computadora.
+3. Crea tu cuenta gratis (con Google o correo) o inicia sesion.
+4. Arrastra la carpeta "cuentas-claras" al recuadro de la pagina.
+5. Espera a que termine. Te da un enlace terminado en .netlify.app: esa es tu app.
+6. Opcional: en "Site configuration" > "Change site name" ponle un nombre, por ejemplo cuentasclaras-alejandro.
+
+Para actualizarla: en tu sitio de Netlify, pestana "Deploys", arrastra la carpeta nueva.
+
+Importante: cada persona guarda sus datos solo en su propio celular o computadora.
+Usa "Copia de seguridad" de vez en cuando para no perderlos.
