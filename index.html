@@ -322,6 +322,8 @@ const I = {
   flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   minus:'<path d="M5 12h14"/>',
   phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  piggy:'<path d="M5 11a7 6 0 0113 0v1h2v3h-2.5l-1.5 2v2h-3v-1.5h-3V19H7v-2.5A6 6 0 015 11z"/><path d="M9 7.5h4"/><circle cx="15" cy="10.5" r=".6"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
 };
 const ic = (n,extra="") => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${I[n]}</svg>`;
@@ -606,6 +608,7 @@ function demoItems(){
   m.set("demo_d1",{kind:"debt",name:"Préstamo del carro",lender:"Cooperativa",total:9000,balance:5620,rate:11.5,payment:285,dueDay:Math.min(28,t.getDate()+3),accountId:"demo_a2"});
   m.set("demo_d2",{kind:"debt",name:"Tarjeta Visa",lender:"Banco",total:1500,balance:310,rate:16,payment:80,dueDay:25,accountId:"demo_a2"});
   m.set("plan_settings",{kind:"plan",income:1450,fixed:[{name:"Comida",amount:320},{name:"Transporte",amount:120},{name:"Servicios",amount:90},{name:"Gastos varios",amount:150}],extraMode:"all",strategy:"auto",extras:[{name:"Décimo tercer sueldo",amount:1450,month:iso(0,1).slice(0,4)+"-12",yearly:true}]});
+  m.set("demo_g1",{kind:"goal",name:"Parlante",target:460,saved:60,monthly:0,date:"",contribs:[],doneAt:null,createdAt:1,order:1});
   m.set("demo_b1",{kind:"budget",category:"Supermercado",limit:180});
   m.set("demo_b2",{kind:"budget",category:"Alimentación",limit:60});
   m.set("demo_b3",{kind:"budget",category:"Entretenimiento",limit:40});
@@ -696,7 +699,7 @@ async function startReal(){
 }
 
 /* ---------- navigation ---------- */
-const NAV = [["home","Inicio","home"],["movs","Movimientos","list"],["cuentas","Cuentas","wallet"],["deudas","Deudas","debt"],["plan","Plan de deudas","flag"],["presupuestos","Presupuestos","target"],["reportes","Reportes","report"]];
+const NAV = [["home","Inicio","home"],["movs","Movimientos","list"],["cuentas","Cuentas","wallet"],["deudas","Deudas","debt"],["plan","Plan de deudas","flag"],["metas","Metas de ahorro","piggy"],["presupuestos","Presupuestos","target"],["reportes","Reportes","report"]];
 function go(v){ if(v!==S.view){ S.view=v; try{ history.pushState(null,"","#"+v); }catch{} } render(); window.scrollTo({top:0}); }
 function renderNav(){
   const cur=S.view;
@@ -705,7 +708,7 @@ function renderNav(){
     `<button class="btn gold block" data-scan>${ic("scan")}Escanear factura</button>` +
     `<button class="rail-link" data-backup style="margin-top:auto">${ic("download")}Copia de seguridad</button>` +
     (S.user?`<button class="rail-link" data-account>${ic("user")}Mi cuenta</button>`:"");
-  const inMore = ["deudas","plan","presupuestos","reportes"].includes(cur);
+  const inMore = ["deudas","plan","metas","presupuestos","reportes"].includes(cur);
   $("#tabbar").innerHTML = [
     `<button class="tab" data-go="home" ${cur==="home"?'aria-current="page"':""}>${ic("home")}Inicio</button>`,
     `<button class="tab" data-go="movs" ${cur==="movs"?'aria-current="page"':""}>${ic("list")}Movimientos</button>`,
@@ -721,7 +724,7 @@ function renderNav(){
   document.querySelectorAll("[data-account]").forEach(b=>b.onclick=openAccount);
 }
 function openMore(){
-  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["plan","Plan para salir de deudas","Cuánto te sobra, a qué deuda pagar y cuándo terminas","flag"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"],...(S.user?[["account","Mi cuenta","Tu correo, contraseña y cerrar sesión","user"]]:[]),...(isStandalone()?[]:[["install","Instalar en el celular","Tenla como app en tu pantalla de inicio","phone"]])].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
+  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["plan","Plan para salir de deudas","Cuánto te sobra, a qué deuda pagar y cuándo terminas","flag"],["metas","Metas de ahorro","Cuánto apartar al mes y cuándo lo tienes","piggy"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"],...(S.user?[["account","Mi cuenta","Tu correo, contraseña y cerrar sesión","user"]]:[]),...(isStandalone()?[]:[["install","Instalar en el celular","Tenla como app en tu pantalla de inicio","phone"]])].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
     b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{ closeSheet(); if(x.dataset.m==="backup") openBackup(); else if(x.dataset.m==="install") openInstall(); else if(x.dataset.m==="account") openAccount(); else go(x.dataset.m); });
   });
 }
@@ -848,6 +851,7 @@ function viewHome(){
   ${dueBanner()}
   ${billsCard()}
   ${hasDebt?`<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="badge" style="background:var(--gold)">${ic("flag",'style="width:18px;height:18px"')}</div><div style="flex:1;min-width:180px">${ps?`<b>Libre de deudas en <span style="text-transform:capitalize">${ps.end?esc(monthLabel(ps.end)):"—"}</span></b><div class="muted" style="font-size:13px">Mira qué pagar este mes y a qué deuda mandar el dinero extra.</div>`:`<b>Arma tu plan para salir de deudas</b><div class="muted" style="font-size:13px">Te digo cuánto te sobra, a qué deuda pagar primero y en qué mes terminas.</div>`}</div><button class="btn primary sm" data-go2="plan">${ps?"Ver mi plan":"Empezar"}</button></div>`:""}
+  ${goalCardHome()}
   ${pend.length?`<div class="card"><div class="row between"><h3>Ingresos recurrentes de este mes</h3><span class="pill gold">Pendiente</span></div><div class="list" style="margin-top:6px">${pend.map(p=>`<div class="tx" style="cursor:default"><div class="badge" style="background:${catColor(p.category)}">${esc(initials(p.merchant||p.category))}</div><div class="meta"><b>${esc(p.merchant||p.category)}</b><span>Último: ${esc(dayLabel(p.date))}</span></div><button class="btn primary sm" data-rec="${esc(p.id)}">Registrar ${esc(money(p.amount))}</button></div>`).join("")}</div></div>`:""}
   ${alerts.length?`<div class="card"><h3>Alertas de presupuesto</h3><div class="list" style="margin-top:8px;gap:12px">${alerts.map(({b,spent})=>{ const p=spent/num(b.limit); return `<div><div class="row between"><b style="font-size:14px">${esc(b.category)}</b><span class="pill ${p>=1?"bad":"warn"}">${p>=1?"Excedido":"Al "+Math.round(p*100)+"%"}</span></div><div class="bar" style="margin-top:6px"><i class="${p>=1?"bad":"warn"}" style="width:${Math.min(100,p*100)}%"></i></div><div class="muted num" style="font-size:12.5px;margin-top:4px">${esc(money(spent))} de ${esc(money(b.limit))}</div></div>`; }).join("")}</div></div>`:""}
   <div class="grid g2">
@@ -984,18 +988,34 @@ function planStrategy(cfg, active){
   return active.length && active.every(d=>num(d.rate)>0) ? "rate" : "balance";
 }
 /* month-by-month simulation. withPlan=false: each debt pays only its own cuota. */
-function simulate(cfg, withPlan){
-  const {active,extra}=planNumbers(cfg);
+function simulate(cfg, withPlan, opts={}){
+  const {active,extra,income,fixed}=planNumbers(cfg);
   const strat=planStrategy(cfg,active);
   const st=active.map(d=>({id:d.id,name:d.name,bal:num(d.balance),rate:num(d.rate),pay:num(d.payment),paidNow:paidThisMonth(d.id),done:null,interest:0}));
   const start=curMonth(); const rows=[]; let totalInt=0;
   const minsAll=st.reduce((s,x)=>s+x.pay,0);
-  for(let i=0;i<600 && st.some(x=>x.bal>0.005);i++){
+  // savings goals share the same monthly money: whatever goes to a goal does not go to the debts
+  const gl = withPlan && !opts.noGoals ? goalSimState() : [];
+  const amountMode = cfg?.extraMode==="amount";
+  const goalTake = {};
+  const debtsLeft=()=>st.some(x=>x.bal>0.005), goalsLeft=()=>gl.some(g=>g.left>0.005);
+  for(let i=0;i<600 && (debtsLeft()||goalsLeft());i++){
     const ym=shiftMonth(start,i); const pays={};
+    const hadDebt=debtsLeft();
     if(i>0) for(const x of st) if(x.bal>0.005){ const it=r2(x.bal*x.rate/1200); x.bal=r2(x.bal+it); x.interest+=it; totalInt+=it; }
+    let take=0;
+    if(gl.length){
+      const cuotas=st.reduce((s,x)=>x.bal>0.005||(i===0&&x.paidNow>0)?s+(i===0?Math.max(x.paidNow,Math.min(x.pay,x.bal+x.paidNow)):Math.min(x.pay,x.bal)):s,0);
+      let free = hadDebt && amountMode ? income-fixed-minsAll-Math.max(0,num(cfg.extraAmount)) : income-fixed-cuotas;
+      if(!hadDebt) free += extrasFor(cfg,ym); // once the debts are paid, extra income can go to the goals
+      take = allocGoals(gl, ym, i, cfg ? r2(free) : null);
+      goalTake[ym]=take;
+    }
+    if(!hadDebt) continue;
     let pool;
     if(withPlan){
       pool = minsAll + extra + extrasFor(cfg,ym);
+      if(!amountMode) pool = Math.max(0, pool - take);
       if(i===0){ const paid=st.reduce((s,x)=>s+x.paidNow,0); pool=Math.max(0,pool-paid); }
     }
     // cuotas first
@@ -1012,7 +1032,7 @@ function simulate(cfg, withPlan){
     for(const x of st) if(x.bal<=0.005 && !x.done){ x.bal=0; x.done=ym; }
     rows.push({ym,pays,left:r2(st.reduce((s,x)=>s+x.bal,0)),extraIn:withPlan?extrasFor(cfg,ym):0});
   }
-  return {rows,debts:st,interest:r2(totalInt),end:st.every(x=>x.done)?st.reduce((m,x)=>x.done>m?x.done:m,""):null,strat};
+  return {rows,debts:st,interest:r2(totalInt),end:st.every(x=>x.done)?st.reduce((m,x)=>x.done>m?x.done:m,""):null,strat,goals:gl,goalTake};
 }
 const monthsBetween=(a,b)=>{ const [y1,m1]=a.split("-").map(Number),[y2,m2]=b.split("-").map(Number); return (y2-y1)*12+(m2-m1); };
 function planThisMonth(debtId){
@@ -1053,6 +1073,7 @@ function viewPlan(){
       <div><span>Ahorras en intereses</span><b class="num">${anyRate?esc(money(Math.max(0,intSaved))):"Pon la tasa"}</b></div>
     </div>
   </section>
+  ${(()=>{ if(!activeGoals().length) return ""; const ng=simulate(cfg,true,{noGoals:true}); if(!(plan.end&&ng.end&&plan.end>ng.end)) return ""; const k=monthsBetween(ng.end,plan.end); return `<div class="banner"><span>Estás ahorrando para ${activeGoals().length===1?esc(activeGoals()[0].name):"tus metas"}. Ese dinero no va a tus deudas, así que terminas ${k} mes${k===1?"":"es"} después. Sin metas terminarías en <span style="text-transform:capitalize">${esc(monthLabel(ng.end))}</span>.</span><button class="btn ghost sm" data-go2="metas">Ver metas</button></div>`; })()}
   <div class="banner"><span><b>¿Te llega dinero extra?</b> Décimo, bonos o utilidades. Agrégalo y el plan lo usa para pagar tus deudas.</span><button class="btn primary sm" id="plan-extra-top">${ic("plus")}Agregar ingreso extra</button></div>
   <div class="card"><div class="row between"><h3>Qué pagar este mes</h3><span class="pill gold" style="text-transform:capitalize">${esc(monthLabel(cm))}</span></div>
     ${extraNow?`<p class="muted" style="margin:6px 0 0;font-size:13.5px">Este mes incluye ${esc(money(extraNow))} de ingresos extra.</p>`:""}
@@ -1069,6 +1090,7 @@ function viewPlan(){
         ${ds.map(d=>`<tr><td>Cuota ${esc(d.name)}</td><td class="r">−${esc(money(d.payment))}</td></tr>`).join("")}
         <tr><td><b>Te sobra</b></td><td class="r"><b style="color:${n.surplus<0?"var(--bad)":"var(--good)"}">${esc(money(n.surplus))}</b></td></tr>
         <tr><td>Extra para deudas cada mes</td><td class="r"><b>${esc(money(n.extra))}</b></td></tr>
+        ${plan.goalTake[cm]>0?`<tr><td><a href="#metas" data-go2="metas">Para tus metas este mes</a></td><td class="r">−${esc(money(plan.goalTake[cm]))}</td></tr>`:""}
       </tbody></table>
     </div>
     <div class="card"><div class="row between"><h3>Ingresos extra</h3><button class="btn primary sm" id="plan-extra">${ic("plus")}Agregar</button></div>
@@ -1161,6 +1183,139 @@ function openExtra(idx){
   });
 }
 
+/* ---------- metas de ahorro ---------- */
+const goals = () => ofKind("goal").sort((a,b)=>(a.order??a.createdAt??0)-(b.order??b.createdAt??0));
+const activeGoals = () => goals().filter(g=>!g.doneAt);
+const goalLeft = g => r2(Math.max(0,num(g.target)-num(g.saved)));
+const goalThisMonth = g => r2((g.contribs||[]).filter(c=>monthOf(c.date)===curMonth()).reduce((s,c)=>s+num(c.amount),0));
+function goalSimState(){
+  return activeGoals().map(g=>({id:g.id,name:g.name,monthly:num(g.monthly),left:goalLeft(g),nowAlready:Math.max(0,goalThisMonth(g)),months:{},done:goalLeft(g)<=0.005?curMonth():null}));
+}
+/* gives this month's free money to the goals, first goal first. free=null: we don't know the person's numbers */
+function allocGoals(gl, ym, i, free){
+  let avail = free==null ? Infinity : Math.max(0,free);
+  if(i===0) avail = Math.max(0, avail - gl.reduce((s,g)=>s+g.nowAlready,0));
+  let total=0;
+  for(const g of gl){
+    if(g.left<=0.005) continue;
+    let want = g.monthly>0 ? g.monthly : (free==null ? 0 : Infinity);
+    if(i===0) want = Math.max(0, want - g.nowAlready);
+    const amt = r2(Math.min(want, avail, g.left));
+    if(amt>0){ g.months[ym]=amt; g.left=r2(g.left-amt); avail-=amt; total+=amt; }
+    if(g.left<=0.005 && !g.done) g.done=ym;
+  }
+  return r2(total);
+}
+function goalsProjection(){
+  const cfg=planCfg();
+  const sim=simulate(cfg,true);
+  const byId=Object.fromEntries(sim.goals.map(g=>[g.id,g]));
+  let firstSave=null; for(const ym of Object.keys(sim.goalTake).sort()) if(sim.goalTake[ym]>0){ firstSave=ym; break; }
+  return {cfg,sim,byId,firstSave};
+}
+const monthsLeftTo = ym => ym ? monthsBetween(curMonth(),ym)+1 : null;
+function viewMetas(){
+  const list=goals(); const act=list.filter(g=>!g.doneAt), done=list.filter(g=>g.doneAt);
+  const head=topbar("Metas de ahorro", `<button class="btn primary sm" id="add-goal">${ic("plus")}Meta</button>`) + demoBanner();
+  if(!list.length) return head+`<div class="card"><div class="empty"><b>¿Para qué quieres ahorrar?</b>Un parlante, un viaje, un fondo para emergencias. Pon cuánto cuesta y te digo cuánto apartar cada mes y en qué fecha lo tienes.</div><div class="row" style="justify-content:center"><button class="btn primary" id="add-goal2">${ic("plus")}Crear mi primera meta</button></div></div>`;
+  const {cfg,sim,byId,firstSave}=goalsProjection();
+  const n=cfg?planNumbers(cfg):null;
+  const hasDebt=debts().some(d=>num(d.balance)>0);
+  let warn="";
+  if(!cfg) warn=`<div class="banner"><span><b>Pon tus números para calcular la fecha.</b> Con tu sueldo y gastos fijos te digo cuánto te sobra cada mes para tus metas. O en cada meta elige un monto fijo al mes.</span><button class="btn primary sm" data-planedit>Poner mis números</button></div>`;
+  else if(act.length && n.surplus<0){
+    const freed = firstSave && hasDebt ? sim.debts.filter(x=>x.done && x.done<firstSave).sort((a,b)=>b.done.localeCompare(a.done))[0] : null;
+    warn=`<div class="banner" style="background:var(--bad-soft);border-color:var(--bad)"><span><b style="color:var(--bad)">Hoy no te sobra para ahorrar.</b> Cada mes te faltan ${esc(money(-n.surplus))}. ${firstSave?`Empiezas a apartar en <b style="text-transform:capitalize">${esc(monthLabel(firstSave))}</b>${freed?`, cuando termines de pagar ${esc(freed.name)}`:""}.`:"Revisa tus gastos fijos para que te quede algo."} Si compras antes, sería con deuda.</span></div>`;
+  }
+  let cost="";
+  if(cfg && hasDebt && act.length){
+    const noG=simulate(cfg,true,{noGoals:true});
+    if(sim.end && noG.end && sim.end>noG.end){ const k=monthsBetween(noG.end,sim.end); cost=`<p class="muted" style="font-size:13px;margin:0">Lo que apartas para tus metas ya no va como extra a tus deudas. Por eso terminas de pagarlas en <b style="text-transform:capitalize">${esc(monthLabel(sim.end))}</b>, ${k} mes${k===1?"":"es"} después que sin metas (<span style="text-transform:capitalize">${esc(monthLabel(noG.end))}</span>).</p>`; }
+  }
+  const card=g=>{
+    const p=byId[g.id]; const tgt=num(g.target), sv=Math.min(num(g.saved),tgt), left=goalLeft(g); const pct=tgt?sv/tgt:0;
+    const reached=left<=0.005;
+    const nowAmt=r2((p?.months[curMonth()]||0));
+    const when=reached?null:p?.done;
+    const need = g.date && !reached ? (()=>{ const m=monthsLeftTo(g.date); return m>0?r2(left/m):null; })() : null;
+    const late = g.date && when && when>g.date;
+    let line;
+    if(reached) line=`<b style="color:var(--good)">¡Ya tienes el dinero!</b> Cuando lo compres, márcala como cumplida.`;
+    else if(when) line=`Lo tendrías en <b style="text-transform:capitalize">${esc(monthLabel(when))}</b>${g.monthly>0?` apartando ${esc(money(g.monthly))} al mes`:" con lo que te sobra cada mes"}.`;
+    else if(!cfg && !(g.monthly>0)) line=`Pon tus números o un monto al mes para calcular la fecha.`;
+    else line=`Con lo que te sobra hoy no llegas a esta meta. Prueba con un monto fijo al mes o revisa tus gastos.`;
+    return `<div class="card" style="display:flex;flex-direction:column;gap:10px">
+      <div class="row between" data-goal="${esc(g.id)}" role="button" tabindex="0" style="cursor:pointer;flex-wrap:nowrap;gap:10px"><div class="row" style="gap:10px;flex-wrap:nowrap;min-width:0"><div class="badge" style="background:var(--gold)">${ic("piggy",'style="width:18px;height:18px"')}</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.name)}</b><span class="muted num" style="font-size:13px">${esc(money(sv))} de ${esc(money(tgt))}</span></div></div><span class="pill ${reached?"good":late?"warn":"gold"}">${reached?"Lista":Math.round(pct*100)+"%"}</span></div>
+      <div class="bar"><i style="width:${Math.min(100,pct*100)}%"></i></div>
+      <div style="font-size:14px;line-height:1.45">${line}</div>
+      ${g.date&&!reached?`<div class="muted" style="font-size:13px">Tu fecha: <span style="text-transform:capitalize">${esc(monthLabel(g.date))}</span>. ${need!=null?`Para llegar necesitas apartar ${esc(money(need))} al mes.`:"Esa fecha ya pasó."}${late?` <span class="pill warn">No llegas a tiempo</span>`:when?` <span class="pill good">Llegas a tiempo</span>`:""}</div>`:""}
+      ${!reached?`<div class="row between" style="background:var(--surface-2);border-radius:12px;padding:10px 12px;gap:10px"><span style="font-size:14px">${nowAmt>0?`Este mes aparta <b class="num">${esc(money(nowAmt))}</b>`:goalThisMonth(g)>0?`Este mes ya apartaste <b class="num">${esc(money(goalThisMonth(g)))}</b>`:`Este mes no te alcanza para apartar`}</span><button class="btn primary sm" data-apartar="${esc(g.id)}">Apartar</button></div>`:`<button class="btn primary block" data-goaldone="${esc(g.id)}">${ic("check")}Ya lo compré</button>`}
+    </div>`;
+  };
+  return head + warn + `
+  ${act.length?`<div class="grid g2">${act.map(card).join("")}</div>`:`<div class="card"><div class="empty"><b>No tienes metas activas</b>Crea una nueva cuando quieras ahorrar para algo.</div></div>`}
+  ${cost}
+  ${done.length?`<div class="card"><h3>Metas cumplidas</h3><div class="list" style="margin-top:6px">${done.map(g=>`<div class="tx" data-goal="${esc(g.id)}" role="button" tabindex="0"><div class="badge" style="background:var(--good)">${ic("check",'style="width:18px;height:18px"')}</div><div class="meta"><b>${esc(g.name)}</b><span>Cumplida ${esc(new Date(g.doneAt).toLocaleDateString("es-EC",{day:"numeric",month:"long",year:"numeric"}))}</span></div><div class="amt num">${esc(money(g.target))}</div></div>`).join("")}</div></div>`:""}
+  <p class="muted" style="font-size:12px;margin:0">El dinero para tus metas sale de lo que te sobra cada mes después de tus gastos fijos y cuotas${cfg&&cfg.extraMode==="amount"?" y del extra fijo para deudas":""}. Si tienes varias metas, se llena primero la de arriba. Es un cálculo aproximado.</p>`;
+}
+function goalCardHome(){
+  const act=activeGoals(); if(!act.length) return "";
+  const {byId}=goalsProjection(); const g=act[0]; const p=byId[g.id]; const tgt=num(g.target); const pct=tgt?Math.min(1,num(g.saved)/tgt):0;
+  const reached=goalLeft(g)<=0.005;
+  return `<div class="card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="badge" style="background:var(--gold)">${ic("piggy",'style="width:18px;height:18px"')}</div><div style="flex:1;min-width:180px"><b>${esc(g.name)}</b><div class="muted" style="font-size:13px">${reached?"¡Ya tienes el dinero!":p?.done?`Lo tendrías en <span style="text-transform:capitalize">${esc(monthLabel(p.done))}</span>`:esc(money(num(g.saved)))+" de "+esc(money(tgt))}${act.length>1?` · ${act.length} metas`:""}</div><div class="bar" style="margin-top:6px"><i style="width:${pct*100}%"></i></div></div><button class="btn ghost sm" data-go2="metas">Ver metas</button></div>`;
+}
+function openGoal(g){
+  const isNew=!g?.id; g=g||{};
+  const yrs=[]; for(let k=0;k<6;k++) yrs.push(new Date().getFullYear()+k);
+  const [gy,gm]=(g.date||"").split("-");
+  openSheet(isNew?"Nueva meta de ahorro":"Editar meta", `<form class="form" id="gf">
+    <div class="field"><label for="g-n">¿Para qué ahorras?</label><input class="input" id="g-n" value="${esc(g.name||"")}" placeholder="Ej. Parlante, viaje, emergencias" maxlength="60"></div>
+    <div class="two"><div class="field"><label for="g-t">¿Cuánto cuesta?</label><input class="input num" id="g-t" inputmode="decimal" value="${g.target!=null?esc(g.target):""}" placeholder="0.00"></div><div class="field"><label for="g-s">Ya tengo ahorrado</label><input class="input num" id="g-s" inputmode="decimal" value="${num(g.saved)?esc(g.saved):""}" placeholder="0.00"></div></div>
+    <div class="field"><label>¿Para cuándo lo quieres? (opcional)</label><div class="two"><select class="input" id="g-m" style="text-transform:capitalize"><option value="">Sin fecha</option>${MONTHS.map((m,i)=>opt(String(i+1).padStart(2,"0"),m,gm||"")).join("")}</select><select class="input" id="g-y">${yrs.map(y=>opt(String(y),String(y),gy||String(yrs[0]))).join("")}</select></div></div>
+    <div class="field"><label>¿Cuánto apartas al mes?</label>
+      <div class="seg" style="grid-template-columns:1fr 1fr"><button type="button" data-gm="auto" aria-pressed="${!(num(g.monthly)>0)}">Lo que me sobre</button><button type="button" data-gm="fixed" aria-pressed="${num(g.monthly)>0}">Un monto fijo</button></div>
+      <input class="input num" id="g-mo" inputmode="decimal" placeholder="Ej. 50.00" value="${num(g.monthly)>0?esc(g.monthly):""}" style="margin-top:8px;${num(g.monthly)>0?"":"display:none"}">
+      <span class="muted" style="font-size:12.5px">"Lo que me sobre" usa lo que te queda cada mes después de gastos fijos y cuotas.</span>
+    </div>
+    <div id="g-err"></div><button class="btn primary block" type="submit">Guardar meta</button>
+    ${!isNew?`<div class="row" style="justify-content:center;gap:8px">${g.doneAt?`<button type="button" class="btn ghost sm" id="g-undo">Volver a activar</button>`:`<button type="button" class="btn ghost sm" id="g-done">Marcar como cumplida</button>`}<button type="button" class="btn danger sm" id="g-del">Borrar</button></div>`:""}
+  </form>`, b=>{
+    let mode=num(g.monthly)>0?"fixed":"auto";
+    b.querySelectorAll("[data-gm]").forEach(x=>x.onclick=()=>{ mode=x.dataset.gm; b.querySelectorAll("[data-gm]").forEach(y=>y.setAttribute("aria-pressed",String(y===x))); b.querySelector("#g-mo").style.display=mode==="fixed"?"":"none"; });
+    b.querySelector("#gf").onsubmit=async e=>{ e.preventDefault();
+      const err=m=>b.querySelector("#g-err").innerHTML=`<div class="err">${esc(m)}</div>`;
+      const name=b.querySelector("#g-n").value.trim(); if(!name) return err("Escribe para qué ahorras.");
+      const target=r2(num(b.querySelector("#g-t").value)); if(!(target>0)) return err("Escribe cuánto cuesta.");
+      const saved=r2(Math.max(0,num(b.querySelector("#g-s").value)));
+      const monthly=mode==="fixed"?r2(num(b.querySelector("#g-mo").value)):0; if(mode==="fixed"&&!(monthly>0)) return err("Escribe cuánto apartas al mes.");
+      const mm=b.querySelector("#g-m").value; const date=mm?b.querySelector("#g-y").value+"-"+mm:"";
+      const contribs=[...(g.contribs||[])];
+      if(!isNew && saved!==r2(num(g.saved))) contribs.push({date:todayISO(),amount:r2(saved-num(g.saved)),note:"Ajuste"});
+      await put(g.id||uid("goal"),{kind:"goal",name,target,saved,monthly,date,contribs,doneAt:g.doneAt||null,createdAt:g.createdAt||Date.now(),order:g.order??Date.now(),updatedAt:Date.now()});
+      closeSheet(); if(S.view!=="metas") go("metas"); toast("Meta guardada"); };
+    const base=()=>{ const {id,...rest}=g; return rest; };
+    const d=b.querySelector("#g-del"); if(d) d.onclick=async()=>{ if(d.dataset.sure){ await del(g.id); closeSheet(); toast("Meta borrada"); } else { d.dataset.sure=1; d.textContent="Toca otra vez para borrar"; } };
+    const dn=b.querySelector("#g-done"); if(dn) dn.onclick=async()=>{ await put(g.id,{...base(),doneAt:Date.now(),updatedAt:Date.now()}); closeSheet(); toast("¡Meta cumplida!"); };
+    const un=b.querySelector("#g-undo"); if(un) un.onclick=async()=>{ await put(g.id,{...base(),doneAt:null,updatedAt:Date.now()}); closeSheet(); toast("Meta activa otra vez"); };
+  });
+}
+function openApartar(id){
+  const g=items().get(id); if(!g) return;
+  const {byId}=goalsProjection(); const sug=r2(byId[id]?.months[curMonth()]||0);
+  openSheet("Apartar para "+g.name, `<form class="form" id="af">
+    <p class="muted" style="margin:0">Llevas ${esc(money(g.saved))} de ${esc(money(g.target))}. ${sug>0?`Tu plan dice apartar ${esc(money(sug))} este mes.`:""}</p>
+    <div class="field"><label for="a-a">¿Cuánto apartaste?</label><input class="amount-input num" id="a-a" inputmode="decimal" value="${sug>0?esc(sug.toFixed(2)):""}" placeholder="0.00"></div>
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="a-out" style="width:18px;height:18px"> Saqué dinero de esta meta (restar)</label>
+    <div id="a-err"></div><button class="btn primary block" type="submit">Guardar</button></form>`, b=>{
+    b.querySelector("#af").onsubmit=async e=>{ e.preventDefault();
+      let amt=r2(num(b.querySelector("#a-a").value)); if(!(amt>0)){ b.querySelector("#a-err").innerHTML=`<div class="err">Escribe un monto mayor a cero.</div>`; return; }
+      if(b.querySelector("#a-out").checked) amt=-Math.min(amt,num(g.saved));
+      const saved=r2(Math.max(0,num(g.saved)+amt));
+      await put(id,{...g,saved,contribs:[...(g.contribs||[]),{date:todayISO(),amount:amt}],updatedAt:Date.now()});
+      closeSheet(); toast(saved>=num(g.target)?"¡Ya tienes todo para "+g.name+"!":amt>0?"Apartado "+money(amt):"Listo"); };
+  });
+}
+
 /* ---------- pagos del mes (checklist) ---------- */
 const billKey = name => "fx:"+slug(name);
 function dueDateThisMonth(day){ const t=new Date(); const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(); return new Date(t.getFullYear(),t.getMonth(),Math.min(Math.max(1,day),last)); }
@@ -1221,7 +1376,7 @@ function render(){
   if(authMode){ $("#rail").innerHTML=""; $("#tabbar").innerHTML=""; v.innerHTML=viewAuth(); wireAuth(v); return; }
   renderNav();
   if(S.mode==="loading"){ v.innerHTML=`<div class="empty"><b>Cargando tus finanzas…</b></div>`; return; }
-  const fn={home:viewHome,movs:viewMovs,cuentas:viewCuentas,deudas:viewDeudas,plan:viewPlan,presupuestos:viewPresupuestos,reportes:viewReportes}[S.view]||viewHome;
+  const fn={home:viewHome,movs:viewMovs,cuentas:viewCuentas,deudas:viewDeudas,plan:viewPlan,metas:viewMetas,presupuestos:viewPresupuestos,reportes:viewReportes}[S.view]||viewHome;
   v.innerHTML = fn();
   wireMonth(); wireTx(v);
   v.querySelectorAll("[data-go2]").forEach(b=>b.onclick=()=>go(b.dataset.go2));
@@ -1234,6 +1389,11 @@ function render(){
   on("#add-debt",()=>ensureReal(()=>openDebt(null)));
   on("#add-budget",()=>ensureReal(()=>openBudget(null)));
   on("#plan-edit",()=>ensureReal(openPlan));
+  on("#add-goal",()=>ensureReal(()=>openGoal(null)));
+  on("#add-goal2",()=>ensureReal(()=>openGoal(null)));
+  v.querySelectorAll("[data-goal]").forEach(e=>{ const f=()=>ensureReal(()=>openGoal({id:e.dataset.goal,...items().get(e.dataset.goal)})); e.onclick=f; e.onkeydown=k=>{ if(k.key==="Enter") f(); }; });
+  v.querySelectorAll("[data-apartar]").forEach(e=>e.onclick=()=>ensureReal(()=>openApartar(e.dataset.apartar)));
+  v.querySelectorAll("[data-goaldone]").forEach(e=>e.onclick=()=>ensureReal(async()=>{ const g=items().get(e.dataset.goaldone); if(g){ await put(e.dataset.goaldone,{...g,doneAt:Date.now(),updatedAt:Date.now()}); toast("¡Felicitaciones! Meta cumplida"); } }));
   on("#plan-edit2",()=>ensureReal(openPlan));
   on("#plan-extra",()=>ensureReal(()=>openExtra(null)));
   v.querySelectorAll("[data-bill]").forEach(e=>e.onclick=()=>ensureReal(()=>openBillPay(e.dataset.bill)));
@@ -1714,6 +1874,7 @@ async function exportXL(all){
   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>({Categoría:c,Total:r2(v)}))),"Por categoría");
   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(accounts().map(a=>({Cuenta:a.name,Tipo:ACCT_TYPES[a.type]||"",Saldo:balanceOf(a.id)}))),"Cuentas");
   X.utils.book_append_sheet(wb,X.utils.json_to_sheet(debts().map(d=>({Deuda:d.name,Acreedor:d.lender||"","Monto original":num(d.total),"Saldo pendiente":num(d.balance),Cuota:num(d.payment),"Interés %":num(d.rate),"Día de pago":d.dueDay}))),"Deudas");
+  if(goals().length) X.utils.book_append_sheet(wb,X.utils.json_to_sheet(goals().map(g=>({Meta:g.name,Precio:num(g.target),Ahorrado:num(g.saved),Falta:goalLeft(g),"Al mes":num(g.monthly)||"Lo que sobre","Fecha deseada":g.date||"",Estado:g.doneAt?"Cumplida":"Activa"}))),"Metas");
   const data=X.write(wb,{type:"array",bookType:"xlsx"});
   const name = all ? `finanzas-completo-${todayISO()}.xlsx` : `finanzas-${S.month}.xlsx`;
   try{ downloadBlob(new Blob([data],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name); msg.textContent="Listo: "+name; }
@@ -1755,7 +1916,7 @@ function openBackup(){
 }
 
 /* ---------- boot ---------- */
-const h=(location.hash||"").slice(1); if(["home","movs","cuentas","deudas","plan","presupuestos","reportes"].includes(h)) S.view=h;
+const h=(location.hash||"").slice(1); if(["home","movs","cuentas","deudas","plan","metas","presupuestos","reportes"].includes(h)) S.view=h;
 window.addEventListener("popstate",()=>{
   if(ignorePop){ ignorePop--; return; }
   if(sheetHist){ sheetHist=false; $("#sheet-root").innerHTML=""; return; }
