@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cuentas Claras</title>
-<meta name="description" content="Finanzas personales en dólares: ingresos, gastos, cuentas, deudas y presupuestos. Escanea facturas con foto o XML del SRI. Tus datos se guardan solo en tu dispositivo.">
-<meta name="theme-color" content="#0A3A2C">
+<meta name="description" content="Finanzas personales en dólares: ingresos, gastos, cuentas, deudas y presupuestos. Escanea facturas con foto o XML del SRI. Crea tu cuenta gratis y ve tus datos en cualquier dispositivo.">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -17,31 +18,15 @@
 <style>
 /* Layout: app shell. Phone = top bar + bottom tab bar with a central scan button; desktop = left rail + content column. */
 :root{
-  --bg:#F2F5F1; --surface:#FFFFFF; --surface-2:#E9EFEA; --fg:#0F1F19; --muted:#5A6A62; --line:#DAE2DC;
-  --accent:#0B6B4F; --accent-soft:#D9EDE4; --on-accent:#FFFFFF; --gold:#A9822F; --gold-soft:#F3EAD3;
-  --good:#1D7A4E; --warn:#B07A1C; --bad:#B23A33; --bad-soft:#F6DFDC; --warn-soft:#F5EAD2;
-  --hero-1:#0A3A2C; --hero-2:#0E5E45; --hero-fg:#F2F7F3; --hero-muted:#B9D3C6; --hero-gold:#E2C27A;
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F2F5F3; --fg:#0F1F19; --muted:#5A6A62; --line:#E2E8E4;
+  --accent:#0B6B4F; --accent-soft:#DDF0E6; --on-accent:#FFFFFF; --gold:#A9822F; --gold-soft:#FBF4E2;
+  --good:#1D7A4E; --warn:#B07A1C; --bad:#B23A33; --bad-soft:#FBE7E4; --warn-soft:#FBF0DA;
+  --hero-1:#0A3A2C; --hero-2:#0E5E45; --hero-fg:#0F1F19; --hero-muted:#5A6A62; --hero-gold:#E2C27A;
   --c1:#0E7A5A; --c2:#C59A3E; --c3:#3D6FB0; --c4:#B5534A; --c5:#7A5BA8; --c6:#2E9AA0; --c7:#8A8F3A; --c8:#A65E8C;
-  --shadow:0 1px 2px rgba(15,31,25,.06),0 8px 24px rgba(15,31,25,.06);
+  --shadow:0 1px 2px rgba(15,31,25,.05),0 6px 18px rgba(15,31,25,.06);
   --font-ui:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --r:16px; --r-sm:10px;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#08110E; --surface:#0F1C17; --surface-2:#15261F; --fg:#E8F0EB; --muted:#93A59B; --line:#1F3029;
-  --accent:#3CC594; --accent-soft:#123A2C; --on-accent:#05140F; --gold:#D9B56A; --gold-soft:#2E2715;
-  --good:#4CC98B; --warn:#E3B45C; --bad:#F07E73; --bad-soft:#3A1C19; --warn-soft:#352914;
-  --hero-1:#0B2A20; --hero-2:#0F4635; --hero-fg:#EEF6F1; --hero-muted:#9CC0AE; --hero-gold:#E2C27A;
-  --c1:#3CC594; --c2:#D9B56A; --c3:#6E9FE0; --c4:#EB8177; --c5:#A88BDA; --c6:#55C3C8; --c7:#BBC160; --c8:#D78ABA;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;
-}}
-:root[data-theme="dark"]{
-  --bg:#08110E; --surface:#0F1C17; --surface-2:#15261F; --fg:#E8F0EB; --muted:#93A59B; --line:#1F3029;
-  --accent:#3CC594; --accent-soft:#123A2C; --on-accent:#05140F; --gold:#D9B56A; --gold-soft:#2E2715;
-  --good:#4CC98B; --warn:#E3B45C; --bad:#F07E73; --bad-soft:#3A1C19; --warn-soft:#352914;
-  --hero-1:#0B2A20; --hero-2:#0F4635; --hero-fg:#EEF6F1; --hero-muted:#9CC0AE; --hero-gold:#E2C27A;
-  --c1:#3CC594; --c2:#D9B56A; --c3:#6E9FE0; --c4:#EB8177; --c5:#A88BDA; --c6:#55C3C8; --c7:#BBC160; --c8:#D78ABA;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;
+  --r:16px; --r-sm:10px; color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -84,17 +69,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* hero */
-.hero{border-radius:22px;padding:20px;color:var(--hero-fg);background:radial-gradient(120% 140% at 100% 0%,var(--hero-2) 0%,var(--hero-1) 60%);position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.hero::after{content:"";position:absolute;inset:0;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(226,194,122,.35);pointer-events:none}
+.hero{border-radius:22px;padding:20px;color:var(--hero-fg);background:linear-gradient(160deg,#EAF6EF 0%,#FFFFFF 70%);border:1px solid var(--line);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+
 .hero .eyebrow{color:var(--hero-muted)}
 .hero .big{font-family:var(--font-display);font-weight:500;font-size:clamp(36px,9vw,52px);line-height:1.05;letter-spacing:-.5px;margin-top:6px}
 .hero .big small{font-size:.5em;color:var(--hero-muted)}
-.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(226,194,122,.25)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .hero-stats div{min-width:0}
 .hero-stats span{display:block;font-size:12px;color:var(--hero-muted)}
 .hero-stats b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.hero .gold{color:var(--hero-gold)}
-.month-switch{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
+.hero .gold{color:var(--gold)}
+.month-switch{display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);border-radius:999px;padding:3px}
 .month-switch button{background:transparent;border:0;color:inherit;width:30px;height:30px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .month-switch span{font-size:13px;font-weight:700;min-width:104px;text-align:center;text-transform:capitalize}
 .month-switch.light{background:var(--surface-2)}
@@ -225,6 +210,10 @@ details summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--mute
   .toast{bottom:30px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.auth{min-height:calc(100vh - 40px);display:grid;place-items:center;padding:24px 0}
+.auth-card{width:100%;max-width:420px;padding:24px;box-shadow:var(--shadow)}
+body.auth-mode .rail,body.auth-mode .tabbar{display:none!important}
+body.auth-mode .main{padding-bottom:24px}
 </style>
 
 </head>
@@ -239,6 +228,8 @@ details summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--mute
 <div id="sheet-root"></div>
 <div id="toast-root"></div>
 
+<script src="config.js"></script>
+<script src="vendor/supabase/supabase.min.js"></script>
 <script>
 (() => {
 "use strict";
@@ -289,6 +280,7 @@ const I = {
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
 };
 const ic = (n,extra="") => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${extra}>${I[n]}</svg>`;
 
@@ -318,39 +310,232 @@ async function idbDo(mode, fn){
   return new Promise((res,rej)=>{ const tx=db.transaction("img",mode); const st=tx.objectStore("img"); const r=fn(st); tx.oncomplete=()=>res(r?.result); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error); });
 }
 
-async function initStore(){
-  S.mode="local";
-  S.items = new Map(Object.entries(lsGet(LS_KEY,{})));
-  S.loadedOnce=true;
-  S.demo = S.items.size===0 && !lsGet("misfinanzas.demoOff",false);
-  try{ if(navigator.storage?.persist) navigator.storage.persist(); }catch{}
-  render();
+/* ---------- cloud accounts (Supabase). Without config.js keys the app stays in local mode, as before. ---------- */
+const CFG = window.CC_CONFIG || {};
+const CLOUD = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
+const sb = CLOUD ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
+const uKey = k => "cc."+k+"."+(S.user?.id||"x");
+const demoKey = () => S.user ? uKey("demoOff") : "misfinanzas.demoOff";
+function pend(){ return lsGet(uKey("pend"),{}); }
+function setPend(p){ lsSet(uKey("pend"),p); }
+let flushing=null, offlineWarned=false;
+async function flush(){
+  if(!S.user || !sb) return;
+  if(flushing) return flushing;
+  flushing=(async()=>{
+    const p=pend(); const ids=Object.keys(p); if(!ids.length) return;
+    const ups=ids.filter(id=>S.items.has(id)).map(id=>({user_id:S.user.id,id,data:S.items.get(id),updated_at:new Date().toISOString()}));
+    const dels=ids.filter(id=>!S.items.has(id));
+    try{
+      for(let i=0;i<ups.length;i+=200){ const {error}=await sb.from("items").upsert(ups.slice(i,i+200),{onConflict:"user_id,id"}); if(error) throw error; }
+      for(let i=0;i<dels.length;i+=200){ const {error}=await sb.from("items").delete().in("id",dels.slice(i,i+200)); if(error) throw error; }
+      const now=pend(); ids.forEach(id=>delete now[id]); setPend(now); offlineWarned=false;
+    }catch(e){
+      if(!offlineWarned){ toast("Sin conexión. Se guardará en tu cuenta cuando vuelvas a tener internet."); offlineWarned=true; }
+    }
+    renderSyncDot();
+  })().finally(()=>{ flushing=null; });
+  return flushing;
 }
-function saveAll(){
+function markDirty(ids){ if(!S.user) return; const p=pend(); ids.forEach(id=>p[id]=1); setPend(p); clearTimeout(markDirty.t); markDirty.t=setTimeout(flush,400); }
+function renderSyncDot(){ const e=document.querySelector(".sync"); if(e && S.user){ const n=Object.keys(pend()).length; e.className="sync"+(n?" local":""); e.innerHTML=`<i></i>${n?"Pendiente de guardar en tu cuenta":"Guardado en tu cuenta"}`; } }
+window.addEventListener("online",()=>flush());
+
+async function fetchAll(table, cols){
+  const out=[]; const step=500;
+  for(let from=0;;from+=step){
+    const {data,error}=await sb.from(table).select(cols).order("id").range(from,from+step-1);
+    if(error) throw error; out.push(...data); if(data.length<step) break;
+  }
+  return out;
+}
+async function loadCloud(){
+  S.mode="cloud";
+  S.items=new Map(Object.entries(lsGet(uKey("cache"),{})));
+  S.demo = S.items.size===0 && !lsGet(demoKey(),false);
+  render();
+  let remote;
+  try{ remote=await fetchAll("items","id,data"); }
+  catch(e){ toast("No se pudo conectar. Estás viendo lo último guardado en este dispositivo."); S.loadedOnce=true; render(); return; }
+  const p=pend(); const m=new Map();
+  for(const r of remote) m.set(r.id,r.data);
+  for(const id of Object.keys(p)){ if(S.items.has(id)) m.set(id,S.items.get(id)); else m.delete(id); }
+  S.items=m; lsSet(uKey("cache"),Object.fromEntries(m)); S.loadedOnce=true;
+  S.demo = S.items.size===0 && !lsGet(demoKey(),false);
+  render(); flush();
+  offerMigration(remote.length);
+}
+function offerMigration(remoteCount){
+  if(remoteCount>0 || S.items.size>0 || lsGet(uKey("migrated"),false)) return;
+  const local=lsGet(LS_KEY,{}); const n=Object.keys(local).length; if(!n) return;
+  openSheet("Pasar tus datos a tu cuenta", `<div class="form"><p class="muted" style="margin:0">En este dispositivo hay ${n} registros que guardaste antes de tener cuenta. ¿Quieres pasarlos a tu cuenta para verlos en cualquier celular o computadora?</p><button class="btn primary block" id="mg-yes">Sí, pasarlos a mi cuenta</button><button class="btn ghost block" id="mg-no">No, empezar de cero</button></div>`, b=>{
+    b.querySelector("#mg-no").onclick=()=>{ lsSet(uKey("migrated"),true); closeSheet(); };
+    b.querySelector("#mg-yes").onclick=async e=>{
+      e.target.disabled=true; e.target.textContent="Pasando tus datos…";
+      for(const [id,v] of Object.entries(local)) if(v&&v.kind) S.items.set(id,v);
+      S.demo=false; lsSet(demoKey(),true); saveAll(Object.keys(local));
+      const imgs=await localImgs(); for(const [id,url] of Object.entries(imgs)) await putImg(id,url);
+      await flush(); lsSet(uKey("migrated"),true); closeSheet(); render(); toast("Listo. Tus datos ya están en tu cuenta.");
+    };
+  });
+}
+
+async function initStore(){
+  if(!CLOUD){
+    S.mode="local";
+    S.items = new Map(Object.entries(lsGet(LS_KEY,{})));
+    S.loadedOnce=true;
+    S.demo = S.items.size===0 && !lsGet("misfinanzas.demoOff",false);
+    try{ if(navigator.storage?.persist) navigator.storage.persist(); }catch{}
+    render(); return;
+  }
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==="PASSWORD_RECOVERY"){ setTimeout(openNewPassword,50); }
+    if(ev==="SIGNED_OUT"){ S.user=null; S.items=new Map(); S.mode="auth"; closeSheet(); render(); }
+  });
+  let session=null;
+  try{ ({data:{session}}=await sb.auth.getSession()); }catch{}
+  if(session?.user){ S.user=session.user; await loadCloud(); }
+  else { S.mode="auth"; render(); }
+}
+function saveAll(ids){
+  if(S.user){ lsSet(uKey("cache"),Object.fromEntries(S.items)); if(ids) markDirty(ids); return; }
   if(!lsSet(LS_KEY,Object.fromEntries(S.items))) toast("No hay espacio para guardar. Descarga una copia de seguridad.");
 }
-async function put(id,data){ S.items.set(id,data); saveAll(); render(); }
-async function del(id){ S.items.delete(id); saveAll(); render(); }
+async function put(id,data){ S.items.set(id,data); saveAll([id]); render(); }
+async function del(id){ S.items.delete(id); saveAll([id]); render(); }
 /* receipt images live apart from the main list so the dashboard stays fast */
+const imgKey = id => S.user ? S.user.id+":"+id : id;
 async function putImg(txId,dataUrl){
-  try{ await idbDo("readwrite",st=>st.put(dataUrl,txId)); }
-  catch{ localStorage.setItem("misfinanzas.img."+txId,dataUrl); }
+  try{ await idbDo("readwrite",st=>st.put(dataUrl,imgKey(txId))); }
+  catch{ if(!S.user) localStorage.setItem("misfinanzas.img."+txId,dataUrl); }
+  if(S.user){ const {error}=await sb.from("receipt_images").upsert({user_id:S.user.id,id:txId,data:dataUrl},{onConflict:"user_id,id"}).then(r=>r,e=>({error:e})); if(error) toast("La foto se guardó solo en este dispositivo por ahora."); }
 }
 async function getImg(txId){
   if(txId.startsWith("demo_")) return null;
-  try{ const v=await idbDo("readonly",st=>st.get(txId)); if(v) return v; }catch{}
+  try{ const v=await idbDo("readonly",st=>st.get(imgKey(txId))); if(v) return v; }catch{}
+  if(S.user){
+    try{ const {data}=await sb.from("receipt_images").select("data").eq("id",txId).maybeSingle(); if(data?.data){ idbDo("readwrite",st=>st.put(data.data,imgKey(txId))).catch(()=>{}); return data.data; } }catch{}
+    return null;
+  }
   try{ return localStorage.getItem("misfinanzas.img."+txId); }catch{ return null; }
 }
 async function delImg(txId){
-  try{ await idbDo("readwrite",st=>st.delete(txId)); }catch{}
+  try{ await idbDo("readwrite",st=>st.delete(imgKey(txId))); }catch{}
+  if(S.user){ try{ await sb.from("receipt_images").delete().eq("id",txId); }catch{} return; }
   try{ localStorage.removeItem("misfinanzas.img."+txId); }catch{}
 }
-async function allImgs(){
+async function localImgs(){
   const out={};
-  try{ const db=await idb(); if(db) await new Promise((res,rej)=>{ const tx=db.transaction("img","readonly"); const r=tx.objectStore("img").openCursor(); r.onsuccess=()=>{ const c=r.result; if(c){ out[c.key]=c.value; c.continue(); } }; tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch{}
+  try{ const db=await idb(); if(db) await new Promise((res,rej)=>{ const tx=db.transaction("img","readonly"); const r=tx.objectStore("img").openCursor(); r.onsuccess=()=>{ const c=r.result; if(c){ if(!String(c.key).includes(":")) out[c.key]=c.value; c.continue(); } }; tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch{}
   try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith("misfinanzas.img.")) out[k.slice(16)]=out[k.slice(16)]||localStorage.getItem(k); } }catch{}
   return out;
 }
+async function allImgs(){
+  if(!S.user) return localImgs();
+  const out={};
+  try{ for(const r of await fetchAll("receipt_images","id,data")) out[r.id]=r.data; }catch{ toast("No se pudieron bajar las fotos. Revisa tu conexión."); }
+  return out;
+}
+
+/* ---------- sign up / sign in ---------- */
+function authErr(e){
+  const m=String(e?.message||e||"").toLowerCase();
+  if(m.includes("invalid login")) return "Correo o contraseña incorrectos.";
+  if(m.includes("already registered")||m.includes("already been registered")) return "Ese correo ya tiene una cuenta. Toca \"Entrar\" e ingresa tu contraseña.";
+  if(m.includes("not confirmed")) return "Primero confirma tu correo: abre el mensaje que te enviamos (revisa también spam).";
+  if(m.includes("password")&&(m.includes("6")||m.includes("short")||m.includes("weak"))) return "La contraseña debe tener al menos 6 caracteres.";
+  if(m.includes("rate limit")||m.includes("too many")||m.includes("security purposes")) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
+  if(m.includes("invalid")&&m.includes("email")) return "Ese correo no parece válido.";
+  if(m.includes("fetch")||m.includes("network")) return "No hay conexión a internet.";
+  return "Algo salió mal. Intenta de nuevo.";
+}
+S.authTab="login";
+function viewAuth(){
+  const reg=S.authTab==="signup";
+  return `<div class="auth"><div class="auth-card card">
+    <div class="brand" style="justify-content:center"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div>
+    <p class="muted" style="text-align:center;margin:8px 0 18px">${reg?"Crea tu cuenta gratis. Tus datos quedan guardados y los ves en cualquier celular o computadora.":"Entra para ver tus finanzas."}</p>
+    <div class="seg" style="margin-bottom:16px"><button type="button" data-at="login" aria-pressed="${!reg}">Entrar</button><button type="button" data-at="signup" aria-pressed="${reg}">Crear cuenta</button></div>
+    <form class="form" id="authf">
+      ${reg?`<div class="field"><label for="a-name">Tu nombre</label><input class="input" id="a-name" autocomplete="name" required></div>`:""}
+      <div class="field"><label for="a-mail">Correo</label><input class="input" id="a-mail" type="email" autocomplete="email" inputmode="email" required></div>
+      <div class="field"><label for="a-pass">Contraseña${reg?" (mínimo 6 caracteres)":""}</label><input class="input" id="a-pass" type="password" minlength="6" autocomplete="${reg?"new-password":"current-password"}" required></div>
+      <label class="row" style="gap:8px;font-size:13.5px"><input type="checkbox" id="a-show"> Mostrar contraseña</label>
+      <div id="a-msg"></div>
+      <button class="btn primary block" type="submit" id="a-go">${reg?"Crear mi cuenta":"Entrar"}</button>
+      ${reg?"":`<button class="btn ghost block" type="button" id="a-forgot">Olvidé mi contraseña</button>`}
+    </form>
+  </div></div>`;
+}
+function wireAuth(v){
+  v.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{ S.authTab=b.dataset.at; render(); });
+  const pass=v.querySelector("#a-pass"), msg=v.querySelector("#a-msg"), go=v.querySelector("#a-go");
+  v.querySelector("#a-show").onchange=e=>pass.type=e.target.checked?"text":"password";
+  const say=(t,ok)=>msg.innerHTML=t?`<div class="${ok?"banner":"err"}"><span>${esc(t)}</span></div>`:"";
+  const fg=v.querySelector("#a-forgot");
+  if(fg) fg.onclick=async()=>{
+    const email=v.querySelector("#a-mail").value.trim();
+    if(!email){ say("Escribe tu correo arriba y vuelve a tocar \"Olvidé mi contraseña\"."); return; }
+    fg.disabled=true;
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname}).then(r=>r,e=>({error:e}));
+    fg.disabled=false;
+    say(error?authErr(error):"Te enviamos un correo para crear una nueva contraseña. Ábrelo desde este mismo dispositivo.",!error);
+  };
+  v.querySelector("#authf").onsubmit=async e=>{
+    e.preventDefault(); say("");
+    const email=v.querySelector("#a-mail").value.trim(), password=pass.value;
+    if(password.length<6){ say("La contraseña debe tener al menos 6 caracteres."); return; }
+    go.disabled=true; const label=go.textContent; go.textContent="Un momento…";
+    let res;
+    if(S.authTab==="signup"){
+      const name=v.querySelector("#a-name").value.trim();
+      res=await sb.auth.signUp({email,password,options:{data:{name},emailRedirectTo:location.origin+location.pathname}}).then(r=>r,e=>({error:e}));
+      if(!res.error && res.data?.user && Array.isArray(res.data.user.identities) && res.data.user.identities.length===0) res.error={message:"already registered"};
+    } else {
+      res=await sb.auth.signInWithPassword({email,password}).then(r=>r,e=>({error:e}));
+    }
+    go.disabled=false; go.textContent=label;
+    if(res.error){ say(authErr(res.error)); return; }
+    if(!res.data?.session){ S.authTab="login"; render(); const m=$("#a-msg"); if(m) m.innerHTML=`<div class="banner"><span><b>Revisa tu correo.</b> Te enviamos un enlace para confirmar tu cuenta. Después vuelve aquí y entra.</span></div>`; const mm=$("#a-mail"); if(mm) mm.value=email; return; }
+    S.user=res.data.session.user; await loadCloud(); toast(S.authTab==="signup"?"¡Bienvenido! Tu cuenta está lista.":"Hola de nuevo");
+  };
+}
+function openNewPassword(){
+  openSheet("Nueva contraseña", `<form class="form" id="npf"><div class="field"><label for="np">Escribe tu nueva contraseña (mínimo 6)</label><input class="input" id="np" type="password" minlength="6" autocomplete="new-password" required></div><div id="np-msg"></div><button class="btn primary block">Guardar contraseña</button></form>`, b=>{
+    b.querySelector("#npf").onsubmit=async e=>{
+      e.preventDefault(); const password=b.querySelector("#np").value;
+      const {error}=await sb.auth.updateUser({password}).then(r=>r,e=>({error:e}));
+      if(error){ b.querySelector("#np-msg").innerHTML=`<div class="err">${esc(authErr(error))}</div>`; return; }
+      closeSheet(); toast("Contraseña cambiada");
+      if(!S.user){ const {data}=await sb.auth.getSession(); if(data?.session){ S.user=data.session.user; loadCloud(); } }
+    };
+  });
+}
+function openAccount(){
+  if(!S.user){ openBackup(); return; }
+  const name=S.user.user_metadata?.name||"";
+  const n=Object.keys(pend()).length;
+  openSheet("Mi cuenta", `<div class="form">
+    <div class="row" style="gap:12px"><div class="badge" style="background:var(--accent)">${esc(initials(name||S.user.email))}</div><div style="min-width:0"><b>${esc(name||"Mi cuenta")}</b><div class="muted" style="font-size:13.5px;overflow-wrap:anywhere">${esc(S.user.email)}</div></div></div>
+    <p class="muted" style="margin:0;font-size:13.5px">${n?`Hay ${n} cambios esperando internet para guardarse en tu cuenta.`:"Todo está guardado en tu cuenta. Entra con este correo desde cualquier celular o computadora."}</p>
+    <button class="btn ghost block" id="ac-pass">Cambiar contraseña</button>
+    <button class="btn ghost block" id="ac-bk">${ic("download")}Copia de seguridad</button>
+    <button class="btn danger block" id="ac-out">Cerrar sesión</button>
+  </div>`, b=>{
+    b.querySelector("#ac-pass").onclick=openNewPassword;
+    b.querySelector("#ac-bk").onclick=openBackup;
+    b.querySelector("#ac-out").onclick=async()=>{
+      if(Object.keys(pend()).length && !confirmOut.ok){ confirmOut.ok=true; b.querySelector("#ac-out").textContent="Hay cambios sin guardar. Toca otra vez para salir igual"; await flush(); return; }
+      confirmOut.ok=false;
+      const id=S.user.id; await flush();
+      try{ localStorage.removeItem("cc.cache."+id); }catch{}
+      await sb.auth.signOut().catch(()=>{});
+      S.user=null; S.items=new Map(); S.mode="auth"; S.authTab="login"; closeSheet(); render();
+    };
+  });
+}
+const confirmOut={ok:false};
 
 /* ---------- demo data (never saved) ---------- */
 let DEMO=null;
@@ -444,7 +629,7 @@ function ensureReal(then){
   });
 }
 async function startReal(){
-  S.demo=false; lsSet("misfinanzas.demoOff",true);
+  S.demo=false; lsSet(demoKey(),true);
   if(accounts().length===0){
     const now=Date.now();
     await put(uid("acct"),{kind:"account",name:"Efectivo",type:"efectivo",initial:0,createdAt:now});
@@ -462,7 +647,8 @@ function renderNav(){
   $("#rail").innerHTML = `<div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div>` +
     NAV.map(([v,l,i])=>`<button class="rail-link" data-go="${v}" ${cur===v?'aria-current="page"':""}>${ic(i)}${l}</button>`).join("") +
     `<button class="btn gold block" data-scan>${ic("scan")}Escanear factura</button>` +
-    `<button class="rail-link" data-backup style="margin-top:auto">${ic("download")}Copia de seguridad</button>`;
+    `<button class="rail-link" data-backup style="margin-top:auto">${ic("download")}Copia de seguridad</button>` +
+    (S.user?`<button class="rail-link" data-account>${ic("user")}Mi cuenta</button>`:"");
   const inMore = ["deudas","presupuestos","reportes"].includes(cur);
   $("#tabbar").innerHTML = [
     `<button class="tab" data-go="home" ${cur==="home"?'aria-current="page"':""}>${ic("home")}Inicio</button>`,
@@ -475,17 +661,20 @@ function renderNav(){
   document.querySelectorAll("[data-scan]").forEach(b=>b.onclick=()=>ensureReal(openScan));
   document.querySelectorAll("[data-more]").forEach(b=>b.onclick=openMore);
   document.querySelectorAll("[data-backup]").forEach(b=>b.onclick=openBackup);
+  document.querySelectorAll("[data-account]").forEach(b=>b.onclick=openAccount);
 }
 function openMore(){
-  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"]].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
-    b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{ closeSheet(); if(x.dataset.m==="backup") openBackup(); else go(x.dataset.m); });
+  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"],...(S.user?[["account","Mi cuenta","Tu correo, contraseña y cerrar sesión","user"]]:[])].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
+    b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{ closeSheet(); if(x.dataset.m==="backup") openBackup(); else if(x.dataset.m==="account") openAccount(); else go(x.dataset.m); });
   });
 }
 
 /* ---------- shared bits ---------- */
 function topbar(title, actions=""){
-  const sync = S.mode==="local" ? `<span class="sync"><i></i>Guardado en este dispositivo</span>` : "";
-  return `<div class="topbar"><div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div><div class="row" style="margin-left:auto">${actions}</div></div>
+  const np = S.user ? Object.keys(pend()).length : 0;
+  const sync = S.mode==="local" ? `<span class="sync"><i></i>Guardado en este dispositivo</span>` : S.user ? `<span class="sync${np?" local":""}"><i></i>${np?"Pendiente de guardar en tu cuenta":"Guardado en tu cuenta"}</span>` : "";
+  const me = S.user ? `<button class="icon-btn" data-account aria-label="Mi cuenta" title="Mi cuenta" style="font-weight:800;font-size:13px">${esc(initials(S.user.user_metadata?.name||S.user.email))}</button>` : "";
+  return `<div class="topbar"><div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div><div class="row" style="margin-left:auto">${actions}${me}</div></div>
   <div class="row between"><div><div class="eyebrow">${sync}</div><h1 class="page-title">${esc(title)}</h1></div></div>`;
 }
 function demoBanner(){
@@ -570,7 +759,7 @@ function viewHome(){
   <div class="card"><div class="row between"><h3>Tus cuentas</h3><button class="btn ghost sm" data-go2="cuentas">Administrar</button></div><div class="list" style="margin-top:4px">${accs.map(a=>`<div class="tx" data-acct="${esc(a.id)}"><div class="badge" style="background:${a.type==="tarjeta"?"#1C2B25":"var(--accent)"}">${ic(a.type==="tarjeta"?"wallet":"wallet",'style="width:18px;height:18px"')}</div><div class="meta"><b>${esc(a.name)}</b><span>${esc(ACCT_TYPES[a.type]||"")}</span></div><div class="amt num ${balanceOf(a.id)<0?"":"in"}" style="${balanceOf(a.id)<0?"color:var(--bad)":""}">${esc(money(balanceOf(a.id)))}</div></div>`).join("")}</div></div>`;
 }
 function backupNag(){
-  if(S.demo) return "";
+  if(S.demo || S.user) return "";
   const n=txs().length; if(n<5) return "";
   const last=lsGet("cc.lastBackup",0); if(Date.now()-last < 30*864e5) return "";
   return `<div class="banner"><span><b>Haz una copia de seguridad.</b> Tus datos viven solo en este navegador. ${last?"Tu última copia tiene más de un mes.":"Aún no tienes ninguna copia."}</span><button class="btn primary sm" data-backup>Descargar copia</button></div>`;
@@ -673,8 +862,11 @@ function viewReportes(){
 
 /* ---------- render ---------- */
 function render(){
-  renderNav();
   const v=$("#view");
+  const authMode = S.mode==="auth";
+  document.body.classList.toggle("auth-mode",authMode);
+  if(authMode){ $("#rail").innerHTML=""; $("#tabbar").innerHTML=""; v.innerHTML=viewAuth(); wireAuth(v); return; }
+  renderNav();
   if(S.mode==="loading"){ v.innerHTML=`<div class="empty"><b>Cargando tus finanzas…</b></div>`; return; }
   const fn={home:viewHome,movs:viewMovs,cuentas:viewCuentas,deudas:viewDeudas,presupuestos:viewPresupuestos,reportes:viewReportes}[S.view]||viewHome;
   v.innerHTML = fn();
@@ -691,6 +883,7 @@ function render(){
   on("#xl-month",()=>exportXL(false));
   on("#xl-all",()=>exportXL(true));
   v.querySelectorAll("[data-backup]").forEach(b=>b.onclick=openBackup);
+  v.querySelectorAll("[data-account]").forEach(b=>b.onclick=openAccount);
   v.querySelectorAll("[data-acct]").forEach(e=>e.onclick=()=>ensureReal(()=>openAcct({id:e.dataset.acct,...items().get(e.dataset.acct)})));
   v.querySelectorAll("[data-debt]").forEach(e=>e.onclick=()=>ensureReal(()=>openDebt({id:e.dataset.debt,...items().get(e.dataset.debt)})));
   v.querySelectorAll("[data-pay]").forEach(e=>e.onclick=()=>ensureReal(()=>openPay({id:e.dataset.pay,...items().get(e.dataset.pay)})));
@@ -1164,7 +1357,7 @@ async function exportXL(all){
 function openBackup(){
   const last=lsGet("cc.lastBackup",0);
   openSheet("Copia de seguridad", `<div class="form">
-    <p class="muted" style="margin:0">Tus datos se guardan solo en este navegador. Si borras el historial, cambias de celular o usas otra computadora, no estarán ahí. Descarga una copia de vez en cuando y guárdala en tu correo, Drive o WhatsApp.</p>
+    <p class="muted" style="margin:0">${S.user?"Tus datos ya se guardan en tu cuenta. Si quieres, también puedes descargar una copia en un archivo.":"Tus datos se guardan solo en este navegador. Si borras el historial, cambias de celular o usas otra computadora, no estarán ahí. Descarga una copia de vez en cuando y guárdala en tu correo, Drive o WhatsApp."}</p>
     <p class="muted" style="margin:0;font-size:13px">${last?"Última copia: "+esc(new Date(last).toLocaleDateString("es-EC",{day:"numeric",month:"long",year:"numeric"})):"Aún no has descargado ninguna copia."}</p>
     <label class="row" style="gap:8px;font-weight:600"><input type="checkbox" id="bk-img" checked> Incluir fotos de facturas</label>
     <button class="btn primary block" id="bk-save">${ic("download")}Descargar copia de seguridad</button>
@@ -1186,9 +1379,9 @@ function openBackup(){
       const n=Object.keys(data.items).length;
       msg.innerHTML=`<div class="banner"><span>Se agregarán ${n} registros. Si ya existen, se reemplazan por los de la copia. Lo demás que tengas aquí se mantiene.</span><button class="btn primary sm" id="bk-yes">Restaurar</button></div>`;
       b.querySelector("#bk-yes").onclick=async()=>{
-        S.demo=false; lsSet("misfinanzas.demoOff",true);
-        for(const [id,v] of Object.entries(data.items)) if(v && v.kind) S.items.set(id,v);
-        saveAll();
+        S.demo=false; lsSet(demoKey(),true);
+        const ids=[]; for(const [id,v] of Object.entries(data.items)) if(v && v.kind){ S.items.set(id,v); ids.push(id); }
+        saveAll(ids);
         for(const [id,url] of Object.entries(data.images||{})) if(typeof url==="string" && url.startsWith("data:image/")) await putImg(id,url);
         closeSheet(); render(); toast("Datos restaurados");
       };

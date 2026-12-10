@@ -12,3 +12,10 @@ Para actualizarla: en tu sitio de Netlify, pestana "Deploys", arrastra la carpet
 
 Importante: cada persona guarda sus datos solo en su propio celular o computadora.
 Usa "Copia de seguridad" de vez en cuando para no perderlos.
+
+CUENTAS DE USUARIO (opcional, gratis con Supabase)
+- Con config.js vacio, la app funciona como antes: sin cuentas, datos solo en el dispositivo.
+- Para activar registro e inicio de sesion: crea un proyecto gratis en supabase.com,
+  pega el contenido de supabase.sql en "SQL Editor" y toca Run,
+  y pon la "Project URL" y la "anon public key" en config.js.
+- Nunca pongas la clave "service_role" en config.js.
