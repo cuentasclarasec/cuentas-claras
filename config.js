@@ -3,6 +3,6 @@
    Esa clave es pública: está hecha para ir en la página. NUNCA pongas aquí la "Secret key" ni la "service_role".
    Si los dejas vacíos, la app funciona sin cuentas y guarda todo solo en este dispositivo. */
 window.CC_CONFIG = {
-  supabaseUrl: "",
+  supabaseUrl: "https://mumxhczwbolyjokqziue.supabase.co",
   supabaseAnonKey: ""
 };
