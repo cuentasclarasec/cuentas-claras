@@ -216,8 +216,54 @@ details summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--mute
   .toast{bottom:30px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.auth{min-height:calc(100vh - 40px);display:grid;place-items:center;padding:24px 0}
-.auth-card{width:100%;max-width:420px;padding:24px;box-shadow:var(--shadow)}
+.auth{min-height:calc(100vh - 40px);display:grid;gap:18px;padding:18px 0 8px;grid-template-areas:"hero" "card" "feats";align-content:start;max-width:520px;margin:0 auto;width:100%}
+.auth-hero{grid-area:hero;border-radius:22px;padding:22px 20px;color:#fff;background:linear-gradient(150deg,var(--hero-2),var(--hero-1))}
+.auth-hero .brand b{color:#fff}
+.auth-hero h1{font-family:var(--font-display);font-weight:600;font-size:27px;line-height:1.15;margin:14px 0 8px}
+.auth-hero p{margin:0;color:#CFE3D9;font-size:14.5px}
+.auth-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.auth-pills span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}
+.auth-pills .i{width:14px;height:14px;color:var(--hero-gold)}
+.auth-card{grid-area:card;width:100%;padding:22px;box-shadow:var(--shadow)}
+.auth-feats{grid-area:feats;display:flex;flex-direction:column;gap:10px}
+.auth-feats h2{font-family:var(--font-display);font-weight:600;font-size:20px;margin:4px 2px}
+.feat{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.feat .ico{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.feat b{display:block;font-size:14.5px}
+.feat span{display:block;font-size:13px;color:var(--muted)}
+@media (min-width:980px){
+  .auth{max-width:1000px;grid-template-columns:1.15fr 1fr;grid-template-areas:"hero card" "feats card";column-gap:28px;padding-top:32px}
+  .auth-card{align-self:start;position:sticky;top:24px}
+  .auth-hero{padding:30px 28px}
+  .auth-hero h1{font-size:34px}
+  .auth-feats{display:grid;grid-template-columns:1fr 1fr}
+  .auth-feats h2,.auth-feats>.btn{grid-column:1/-1}
+}
+.guide details{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.guide details+details{margin-top:8px}
+.guide summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;font-weight:700}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary .ico{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.guide summary::after{content:"+";margin-left:auto;font-size:20px;font-weight:600;color:var(--muted)}
+.guide details[open] summary::after{content:"−"}
+.guide .gbody{padding:0 14px 14px 60px;font-size:14px}
+.guide .gbody p{margin:0 0 8px}
+.guide .gbody .steps{gap:6px}
+.guide .tip{margin-top:8px;font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:8px 10px}
+.tour{display:flex;flex-direction:column;gap:14px;text-align:center}
+.tour .big-ico{width:64px;height:64px;border-radius:20px;margin:4px auto 0;display:grid;place-items:center;background:linear-gradient(150deg,var(--hero-2),var(--hero-1));color:var(--hero-gold)}
+.tour .big-ico .i{width:30px;height:30px}
+.tour h3{font-family:var(--font-display);font-weight:600;font-size:22px}
+.tour p{margin:0;color:var(--muted)}
+.tour ul{margin:0;padding:0;list-style:none;text-align:left;display:flex;flex-direction:column;gap:8px}
+.tour li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.tour li .i{flex:none;width:18px;height:18px;color:var(--good);margin-top:2px}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent);width:20px;border-radius:4px}
+.welcome-steps{display:grid;gap:10px;margin:6px 0 14px;counter-reset:w}
+.welcome-steps div{display:flex;gap:12px;align-items:flex-start;text-align:left;font-size:14px}
+.welcome-steps div::before{counter-increment:w;content:counter(w);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px}
 body.auth-mode .rail,body.auth-mode .tabbar{display:none!important}
 body.auth-mode .main{padding-bottom:24px}
 /* phone comfort: bigger touch targets, no zoom on inputs, compact stat tiles, quick-add sheet */
@@ -322,6 +368,8 @@ const I = {
   file:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 14l-2 2 2 2M14 14l2 2-2 2"/>',
   swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6M12 17h.01"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   sparkle:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
@@ -399,9 +447,9 @@ async function fetchAll(table, cols){
   return out;
 }
 async function loadCloud(){
-  S.mode="cloud";
+  S.mode="cloud"; S.loadedOnce=false;
   S.items=new Map(Object.entries(lsGet(uKey("cache"),{})));
-  S.demo = S.items.size===0 && !lsGet(demoKey(),false);
+  S.demo = false; // accounts always start with their own empty data, never sample data
   render();
   let remote;
   try{ remote=await fetchAll("items","id,data"); }
@@ -410,15 +458,14 @@ async function loadCloud(){
   for(const r of remote) m.set(r.id,r.data);
   for(const id of Object.keys(p)){ if(S.items.has(id)) m.set(id,S.items.get(id)); else m.delete(id); }
   S.items=m; lsSet(uKey("cache"),Object.fromEntries(m)); S.loadedOnce=true;
-  S.demo = S.items.size===0 && !lsGet(demoKey(),false);
   render(); flush();
-  offerMigration(remote.length);
+  if(!offerMigration(remote.length)) maybeTour();
 }
 function offerMigration(remoteCount){
-  if(remoteCount>0 || S.items.size>0 || lsGet(uKey("migrated"),false)) return;
-  const local=lsGet(LS_KEY,{}); const n=Object.keys(local).length; if(!n) return;
+  if(remoteCount>0 || S.items.size>0 || lsGet(uKey("migrated"),false)) return false;
+  const local=lsGet(LS_KEY,{}); const n=Object.keys(local).length; if(!n) return false;
   openSheet("Pasar tus datos a tu cuenta", `<div class="form"><p class="muted" style="margin:0">En este dispositivo hay ${n} registros que guardaste antes de tener cuenta. ¿Quieres pasarlos a tu cuenta para verlos en cualquier celular o computadora?</p><button class="btn primary block" id="mg-yes">Sí, pasarlos a mi cuenta</button><button class="btn ghost block" id="mg-no">No, empezar de cero</button></div>`, b=>{
-    b.querySelector("#mg-no").onclick=()=>{ lsSet(uKey("migrated"),true); closeSheet(); };
+    b.querySelector("#mg-no").onclick=()=>{ lsSet(uKey("migrated"),true); closeSheet(); setTimeout(maybeTour,250); };
     b.querySelector("#mg-yes").onclick=async e=>{
       e.target.disabled=true; e.target.textContent="Pasando tus datos…";
       for(const [id,v] of Object.entries(local)) if(v&&v.kind) S.items.set(id,v);
@@ -427,6 +474,7 @@ function offerMigration(remoteCount){
       await flush(); lsSet(uKey("migrated"),true); closeSheet(); render(); toast("Listo. Tus datos ya están en tu cuenta.");
     };
   });
+  return true;
 }
 
 async function initStore(){
@@ -494,31 +542,56 @@ function authErr(e){
   if(m.includes("already registered")||m.includes("already been registered")) return "Ese correo ya tiene una cuenta. Toca \"Entrar\" e ingresa tu contraseña.";
   if(m.includes("not confirmed")) return "Primero confirma tu correo: abre el mensaje que te enviamos (revisa también spam).";
   if(m.includes("password")&&(m.includes("6")||m.includes("short")||m.includes("weak"))) return "La contraseña debe tener al menos 6 caracteres.";
+  if(m.includes("sending")&&m.includes("email")) return "No pudimos enviar el correo de confirmación en este momento. Espera unos minutos y vuelve a intentar.";
+  if(m.includes("signups not allowed")||m.includes("signup is disabled")) return "Por ahora no se pueden crear cuentas nuevas. Intenta más tarde.";
   if(m.includes("rate limit")||m.includes("too many")||m.includes("security purposes")) return "Demasiados intentos. Espera unos minutos y vuelve a probar.";
   if(m.includes("invalid")&&m.includes("email")) return "Ese correo no parece válido.";
   if(m.includes("fetch")||m.includes("network")) return "No hay conexión a internet.";
   return "Algo salió mal. Intenta de nuevo.";
 }
-S.authTab="login";
+S.authTab=lsGet("cc.hasAccount",false)?"login":"signup";
+const FEATS=[
+  ["list","Anota tus gastos e ingresos","En segundos, desde el botón +. Cada gasto queda con su categoría y su cuenta."],
+  ["scan","Escanea tus facturas","Toma una foto y la app lee el total, la fecha y el negocio. También lee el XML del SRI."],
+  ["wallet","Todas tus cuentas en un lugar","Banco, efectivo y tarjetas, con el saldo de cada una al día."],
+  ["flag","Sal de tus deudas","Te dice a qué deuda pagar primero y en qué mes quedas libre."],
+  ["piggy","Ahorra para tus metas","Cuánto apartar al mes y cuándo lo vas a lograr."],
+  ["report","Mira a dónde se va tu dinero","Presupuestos con alertas, reportes del mes y exportar a Excel."],
+];
 function viewAuth(){
   const reg=S.authTab==="signup";
-  return `<div class="auth"><div class="auth-card card">
-    <div class="brand" style="justify-content:center"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div>
-    <p class="muted" style="text-align:center;margin:8px 0 18px">${reg?"Crea tu cuenta gratis. Tus datos quedan guardados y los ves en cualquier celular o computadora.":"Entra para ver tus finanzas."}</p>
-    <div class="seg" style="margin-bottom:16px"><button type="button" data-at="login" aria-pressed="${!reg}">Entrar</button><button type="button" data-at="signup" aria-pressed="${reg}">Crear cuenta</button></div>
+  return `<div class="auth">
+  <section class="auth-hero">
+    <div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div>
+    <h1>Ordena tu dinero, paga tus deudas y ahorra.</h1>
+    <p>Una app sencilla para saber cuánto ganas, en qué gastas y cuánto te queda cada mes. Escaneas tus facturas, ves todo en un solo lugar y sabes qué hacer para salir de deudas.</p>
+    <div class="auth-pills"><span>${ic("check")}Gratis</span><span>${ic("lock")}Tus datos son solo tuyos</span><span>${ic("phone")}Celular y computadora</span></div>
+  </section>
+  <div class="auth-card card">
+    <h2 style="font-size:18px;margin-bottom:4px">${reg?"Crea tu cuenta gratis":"Entra a tu cuenta"}</h2>
+    <p class="muted" style="margin:0 0 14px;font-size:13.5px">${reg?"Solo necesitas tu correo y una contraseña. Empiezas con tu app vacía, lista para tus datos.":"Usa el correo y la contraseña con que te registraste."}</p>
+    <div class="seg" style="margin-bottom:16px"><button type="button" data-at="signup" aria-pressed="${reg}">Crear cuenta</button><button type="button" data-at="login" aria-pressed="${!reg}">Ya tengo cuenta</button></div>
     <form class="form" id="authf">
       ${reg?`<div class="field"><label for="a-name">Tu nombre</label><input class="input" id="a-name" autocomplete="name" required></div>`:""}
       <div class="field"><label for="a-mail">Correo</label><input class="input" id="a-mail" type="email" autocomplete="email" inputmode="email" required></div>
       <div class="field"><label for="a-pass">Contraseña${reg?" (mínimo 6 caracteres)":""}</label><input class="input" id="a-pass" type="password" minlength="6" autocomplete="${reg?"new-password":"current-password"}" required></div>
       <label class="row" style="gap:8px;font-size:13.5px"><input type="checkbox" id="a-show"> Mostrar contraseña</label>
       <div id="a-msg"></div>
-      <button class="btn primary block" type="submit" id="a-go">${reg?"Crear mi cuenta":"Entrar"}</button>
+      <button class="btn primary block" type="submit" id="a-go">${reg?"Crear mi cuenta gratis":"Entrar"}</button>
       ${reg?"":`<button class="btn ghost block" type="button" id="a-forgot">Olvidé mi contraseña</button>`}
     </form>
-  </div></div>`;
+    <p class="muted" style="margin:14px 0 0;font-size:12.5px;text-align:center">${ic("lock",'style="width:13px;height:13px;vertical-align:-2px"')} Nadie más ve tus movimientos: cada cuenta guarda sus propios datos.</p>
+  </div>
+  <section class="auth-feats" aria-label="Para qué sirve">
+    <h2>¿Para qué sirve?</h2>
+    ${FEATS.map(([i,t,d])=>`<div class="feat"><div class="ico">${ic(i)}</div><div><b>${t}</b><span>${d}</span></div></div>`).join("")}
+    <button class="btn ghost block" type="button" id="a-guide">${ic("help")}Ver cómo se usa, paso a paso</button>
+  </section>
+</div>`;
 }
 function wireAuth(v){
   v.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{ S.authTab=b.dataset.at; render(); });
+  v.querySelector("#a-guide").onclick=()=>openGuide();
   const pass=v.querySelector("#a-pass"), msg=v.querySelector("#a-msg"), go=v.querySelector("#a-go");
   v.querySelector("#a-show").onchange=e=>pass.type=e.target.checked?"text":"password";
   const say=(t,ok)=>msg.innerHTML=t?`<div class="${ok?"banner":"err"}"><span>${esc(t)}</span></div>`:"";
@@ -546,8 +619,10 @@ function wireAuth(v){
     }
     go.disabled=false; go.textContent=label;
     if(res.error){ say(authErr(res.error)); return; }
-    if(!res.data?.session){ S.authTab="login"; render(); const m=$("#a-msg"); if(m) m.innerHTML=`<div class="banner"><span><b>Revisa tu correo.</b> Te enviamos un enlace para confirmar tu cuenta. Después vuelve aquí y entra.</span></div>`; const mm=$("#a-mail"); if(mm) mm.value=email; return; }
-    S.user=res.data.session.user; await loadCloud(); toast(S.authTab==="signup"?"¡Bienvenido! Tu cuenta está lista.":"Hola de nuevo");
+    lsSet("cc.hasAccount",true);
+    if(!res.data?.session){ S.authTab="login"; render(); const m=$("#a-msg"); if(m) m.innerHTML=`<div class="banner"><span><b>Ya casi. Revisa tu correo.</b> Te enviamos un enlace a ${esc(email)} para confirmar tu cuenta (si no lo ves, busca en Spam o Promociones). Ábrelo, y después vuelve aquí y toca Entrar con tu correo y contraseña.</span></div>`; const mm=$("#a-mail"); if(mm) mm.value=email; return; }
+    const isNew=S.authTab==="signup";
+    S.user=res.data.session.user; await loadCloud(); toast(isNew?"¡Bienvenido! Tu cuenta está lista.":"Hola de nuevo");
   };
 }
 function openNewPassword(){
@@ -686,8 +761,12 @@ function wireChips(root, onPick){
 const pickedCat = root => root.querySelector('[data-cat][aria-pressed="true"]')?.dataset.cat;
 
 /* Before any write while the example is showing, switch to the person's own (empty) data */
-function ensureReal(then){
-  if(!S.demo){ then(); return; }
+function ensureReal(then, needAccts=true){
+  if(S.user && !S.loadedOnce){ toast("Un momento, estamos cargando tus datos…"); return; }
+  if(!S.demo){
+    if(needAccts && accounts().length===0){ startReal().then(()=>{ toast("Creamos tus cuentas: Efectivo, Cuenta bancaria y Tarjeta. Puedes cambiarlas en Cuentas."); then(); }); return; }
+    then(); return;
+  }
   openSheet("Empieza con tus datos", `<div class="form"><p class="muted" style="margin:0">Ahora ves datos de ejemplo. Para guardar lo tuyo, la app quita el ejemplo y crea tres cuentas básicas: Efectivo, Cuenta bancaria y Tarjeta de crédito, todas en $0. Puedes cambiarlas después.</p><button class="btn primary block" id="go-real">Empezar con mis datos</button></div>`, b=>{
     b.querySelector("#go-real").onclick = async ()=>{ await startReal(); closeSheet(); then(); };
   });
@@ -720,7 +799,8 @@ function renderNav(){
   $("#rail").innerHTML = `<div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div>` +
     NAV.map(([v,l,i])=>`<button class="rail-link" data-go="${v}" ${cur===v?'aria-current="page"':""}>${ic(i)}${l}</button>`).join("") +
     `<button class="btn gold block" data-scan>${ic("scan")}Escanear factura</button>` +
-    `<button class="rail-link" data-backup style="margin-top:auto">${ic("download")}Copia de seguridad</button>` +
+    `<button class="rail-link" data-help style="margin-top:auto">${ic("help")}Cómo usar la app</button>` +
+    `<button class="rail-link" data-backup>${ic("download")}Copia de seguridad</button>` +
     (S.user?`<button class="rail-link" data-account>${ic("user")}Mi cuenta</button>`:"");
   const inMore = ["deudas","plan","metas","presupuestos","reportes"].includes(cur);
   $("#tabbar").innerHTML = [
@@ -736,10 +816,11 @@ function renderNav(){
   document.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>ensureReal(openQuick));
   document.querySelectorAll("[data-backup]").forEach(b=>b.onclick=openBackup);
   document.querySelectorAll("[data-account]").forEach(b=>b.onclick=openAccount);
+  document.querySelectorAll("[data-help]").forEach(b=>b.onclick=()=>openGuide());
 }
 function openMore(){
-  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["plan","Plan para salir de deudas","Cuánto te sobra, a qué deuda pagar y cuándo terminas","flag"],["metas","Metas de ahorro","Cuánto apartar al mes y cuándo lo tienes","piggy"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"],...(S.user?[["account","Mi cuenta","Tu correo, contraseña y cerrar sesión","user"]]:[]),...(isStandalone()?[]:[["install","Instalar en el celular","Tenla como app en tu pantalla de inicio","phone"]])].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
-    b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{ closeSheet(); if(x.dataset.m==="backup") openBackup(); else if(x.dataset.m==="install") openInstall(); else if(x.dataset.m==="account") openAccount(); else go(x.dataset.m); });
+  openSheet("Más", `<div class="more-grid">${[["deudas","Deudas","Préstamos, tarjetas y fechas de pago","debt"],["plan","Plan para salir de deudas","Cuánto te sobra, a qué deuda pagar y cuándo terminas","flag"],["metas","Metas de ahorro","Cuánto apartar al mes y cuándo lo tienes","piggy"],["presupuestos","Presupuestos","Límites mensuales por categoría","target"],["reportes","Reportes","Resumen del mes y exportar a Excel","report"],["backup","Copia de seguridad","Guarda o recupera todos tus datos","download"],["help","Cómo usar la app","Para qué sirve y guía paso a paso","help"],...(S.user?[["account","Mi cuenta","Tu correo, contraseña y cerrar sesión","user"]]:[]),...(isStandalone()?[]:[["install","Instalar en el celular","Tenla como app en tu pantalla de inicio","phone"]])].map(([v,l,d,i])=>`<button class="scan-opt" data-m="${v}"><div class="ico">${ic(i)}</div><div><b>${l}</b><span>${d}</span></div></button>`).join("")}</div>`, b=>{
+    b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{ closeSheet(); if(x.dataset.m==="backup") openBackup(); else if(x.dataset.m==="help") openGuide(); else if(x.dataset.m==="install") openInstall(); else if(x.dataset.m==="account") openAccount(); else go(x.dataset.m); });
   });
 }
 
@@ -764,6 +845,70 @@ function openScanMore(){
   const box=$("#sheet-body .scan-opts"); if(!box) return;
   const tr=document.createElement("button"); tr.type="button"; tr.className="scan-opt"; tr.innerHTML=`<div class="ico">${ic("swap")}</div><div><b>Transferir entre cuentas</b><span>Pasar plata del banco a efectivo, pagar la tarjeta…</span></div>`;
   tr.onclick=()=>{ closeSheet(); openTransfer(); }; box.appendChild(tr);
+}
+
+/* ---------- help: first-run tour + full guide ---------- */
+const TOUR=[
+  ["sparkle","Bienvenido a Cuentas Claras","Es tu cuaderno de cuentas en el celular: sabes cuánto entra, cuánto sale y qué hacer con lo que sobra.",["Gratis y sin anuncios","Tus datos son privados: solo tú los ves","Entras desde cualquier celular o computadora"]],
+  ["plus","Anota cada gasto e ingreso","Toca el botón verde + abajo (en computadora, Registrar).",["Gasto: lo que pagaste","Ingreso: lo que recibiste (sueldo, ventas)","Elige la categoría y de qué cuenta salió"]],
+  ["camera","Escanea tus facturas","En + toca Foto de factura. La app lee el total, la fecha, el RUC y el negocio.",["Revisa los datos y toca Guardar","La app aprende tus categorías","También puedes subir el XML del SRI"]],
+  ["flag","Cuentas, deudas y tu plan","En Cuentas ves el saldo de tu banco, efectivo y tarjetas. En Más, Deudas y Plan.",["Pon cada préstamo o tarjeta con su cuota","El Plan te dice a qué deuda pagar primero","Y en qué mes quedas libre de deudas"]],
+  ["piggy","Pagos del mes, presupuestos y metas","Para que no se te pase ningún pago y ahorres con un objetivo.",["Pagos del mes: marca lo que ya pagaste","Presupuestos: un límite por categoría","Metas: cuánto apartar y cuándo lo logras"]],
+  ["phone","Tenla siempre a mano","Instálala en tu pantalla de inicio y descarga tus reportes en Excel.",["Más → Instalar en el celular","Más → Reportes → Exportar a Excel","Más → Cómo usar la app, si necesitas ayuda"]],
+];
+function tourKey(){ return S.user ? uKey("tourDone") : "misfinanzas.tourDone"; }
+function maybeTour(){
+  if(lsGet(tourKey(),false) || S.demo) return;
+  if(txs().length>0){ lsSet(tourKey(),true); return; } // people who already use the app don't need it
+  if($("#sheet-root").firstChild) return;
+  openTour(0);
+}
+function openTour(i){
+  const n=TOUR.length, [icn,title,text,list]=TOUR[i], last=i===n-1;
+  openSheet(`Cómo funciona (${i+1} de ${n})`, `<div class="tour">
+    <div class="big-ico">${ic(icn)}</div>
+    <h3>${esc(title)}</h3>
+    <p>${esc(text)}</p>
+    <ul>${list.map(x=>`<li>${ic("check")}<span>${esc(x)}</span></li>`).join("")}</ul>
+    <div class="dots" aria-hidden="true">${TOUR.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
+    <div class="row" style="justify-content:space-between">
+      ${i>0?`<button class="btn ghost" id="t-prev">${ic("left")}Atrás</button>`:`<button class="btn ghost" id="t-skip">Saltar</button>`}
+      <button class="btn primary" id="t-next">${last?"¡Empezar!":"Siguiente"}</button>
+    </div>
+    ${last?`<button class="btn ghost block" id="t-guide">${ic("help")}Ver la guía completa</button>`:""}
+  </div>`, b=>{
+    const done=()=>lsSet(tourKey(),true);
+    const p=b.querySelector("#t-prev"); if(p) p.onclick=()=>openTour(i-1);
+    const sk=b.querySelector("#t-skip"); if(sk) sk.onclick=()=>{ done(); closeSheet(); };
+    b.querySelector("#t-next").onclick=()=>{ if(last){ done(); closeSheet(); } else openTour(i+1); };
+    const g=b.querySelector("#t-guide"); if(g) g.onclick=()=>{ done(); openGuide(); };
+    b.closest(".sheet").querySelector("#sheet-x").addEventListener("click",done);
+  });
+}
+const GUIDE=[
+  ["sparkle","¿Para qué sirve la app?",`<p>Cuentas Claras te ayuda a <b>saber a dónde se va tu dinero</b> y a tomar mejores decisiones: gastar menos en lo que no necesitas, pagar tus deudas en orden y ahorrar para lo que quieres.</p><p>Es gratis. Cada persona tiene su propia cuenta con correo y contraseña, y <b>nadie más ve tus datos</b>. Los ves en cualquier celular o computadora donde entres.</p>`],
+  ["wallet","1. Crea tus cuentas",`<ol class="steps"><li>Ve a <b>Cuentas</b>.</li><li>Toca <b>+ Cuenta</b> y elige el tipo: banco, ahorros, efectivo o tarjeta de crédito.</li><li>Pon el <b>saldo que tienes hoy</b> (en la tarjeta, lo que debes).</li></ol><div class="tip">Si tienes prisa, en Inicio toca “Crear mis cuentas básicas” y la app crea Efectivo, Cuenta bancaria y Tarjeta en $0.</div>`],
+  ["plus","2. Anota un gasto o un ingreso",`<ol class="steps"><li>Toca el botón verde <b>+</b> abajo (en computadora, <b>Registrar</b>).</li><li>Elige <b>Gasto</b> o <b>Ingreso</b>.</li><li>Escribe el monto, elige la categoría y la cuenta, y toca <b>Guardar</b>.</li></ol><div class="tip">Marca un ingreso como “se repite cada mes” (por ejemplo tu sueldo) y la app te lo recordará el mes siguiente.</div>`],
+  ["camera","3. Escanea una factura",`<ol class="steps"><li>Toca <b>+</b> y luego <b>Foto de factura</b> (o <b>Más opciones</b> para elegir una foto de tu galería).</li><li>Toma la foto con buena luz y la factura derecha.</li><li>La app lee el total, la fecha, el RUC y el negocio. <b>Revisa</b> que esté bien y toca Guardar.</li></ol><div class="tip">Si cambias la categoría que sugirió, la app la recuerda para ese negocio. Si tienes la factura electrónica del SRI en XML, súbela en Más opciones: se lee exacta.</div>`],
+  ["swap","4. Mueve dinero entre cuentas",`<p>Cuando sacas plata del banco o pagas la tarjeta, no es un gasto: es una <b>transferencia</b>.</p><ol class="steps"><li>Ve a <b>Cuentas</b> y toca <b>Transferir</b>.</li><li>Elige de qué cuenta sale, a cuál entra y el monto.</li></ol>`],
+  ["debt","5. Registra tus deudas",`<ol class="steps"><li>Toca <b>Más → Deudas → + Deuda</b>.</li><li>Pon el nombre (tarjeta, préstamo), cuánto debes hoy, la cuota del mes, el interés y el día de pago.</li><li>Cada mes, cuando pagues, toca la deuda y luego <b>Pagar</b>: se baja el saldo y se anota el gasto.</li></ol>`],
+  ["flag","6. Tu plan para salir de deudas",`<ol class="steps"><li>Toca <b>Más → Plan para salir de deudas</b>.</li><li>Pon tu ingreso del mes y tus gastos fijos (arriendo, luz, internet…) con su día de pago.</li><li>Elige cómo pagar: primero la deuda <b>más pequeña</b> (te motiva) o la de <b>más interés</b> (ahorras más).</li></ol><p>La app te dice cuánto te sobra, a qué deuda mandarlo y <b>en qué mes terminas</b>. Si recibes un ingreso extra (décimo, utilidades), agrégalo y verás cuánto se adelanta.</p>`],
+  ["check","7. Pagos del mes",`<p>Los gastos fijos con día de pago y las cuotas de tus deudas aparecen en <b>Inicio</b> como “Pagos del mes”.</p><ol class="steps"><li>Cuando pagues uno, toca <b>Ya pagué</b> (o <b>Pagar</b> en una deuda).</li><li>Se anota el gasto y queda marcado como pagado.</li></ol><div class="tip">También los ves al tocar el botón +.</div>`],
+  ["target","8. Presupuestos",`<ol class="steps"><li>Toca <b>Más → Presupuestos → + Presupuesto</b>.</li><li>Elige una categoría (por ejemplo Supermercado) y el máximo que quieres gastar al mes.</li></ol><p>Cuando llegues al 80% o te pases, verás una alerta en Inicio.</p>`],
+  ["piggy","9. Metas de ahorro",`<ol class="steps"><li>Toca <b>Más → Metas de ahorro → + Meta</b>.</li><li>Pon qué quieres (viaje, celular, fondo de emergencia), cuánto cuesta y cuánto apartar al mes, o deja que use lo que te sobre.</li><li>Cada vez que guardes dinero, toca <b>Apartar</b>. Al llegar, márcala como cumplida.</li></ol><p>La app calcula en qué mes la logras, junto con tu plan de deudas.</p>`],
+  ["report","10. Reportes y Excel",`<ol class="steps"><li>Toca <b>Más → Reportes</b> para ver el resumen del mes: ingresos, gastos y en qué categorías gastas más.</li><li>Toca <b>Exportar a Excel</b> para descargar el mes o todo tu historial.</li></ol><div class="tip">Usa las flechas junto al mes para ver meses anteriores.</div>`],
+  ["download","11. Copia de seguridad",`<p>${CLOUD?"Tus datos ya se guardan solos en tu cuenta. Aun así, puedes":"Tus datos viven en este navegador. Es importante"} descargar una copia en un archivo de vez en cuando.</p><ol class="steps"><li>Toca <b>Más → Copia de seguridad</b>.</li><li>Toca <b>Descargar copia</b> y guárdala en tu correo, Drive o WhatsApp.</li><li>Para recuperarla, usa <b>Restaurar desde un archivo</b>.</li></ol>`],
+  ["phone","12. Instálala en tu celular",`<p><b>Android (Chrome):</b> toca los tres puntos ⋮ arriba a la derecha y elige <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</p><p><b>iPhone (Safari):</b> toca el botón <b>Compartir</b> (cuadrado con flecha) y elige <b>Agregar a inicio</b>.</p><p>Queda como una app más, con su ícono.</p>`],
+  ["lock","Tu cuenta y tu privacidad",`<p>Cada persona tiene su propia cuenta. Lo que anotas <b>solo lo ves tú</b>, aunque otras personas usen la misma app.</p><ol class="steps"><li>¿Olvidaste tu contraseña? En la pantalla de entrada toca <b>Olvidé mi contraseña</b> y te llega un correo.</li><li>Para cambiar tu contraseña o salir, toca tu inicial arriba a la derecha (<b>Mi cuenta</b>).</li></ol>`],
+];
+function openGuide(){
+  openSheet("Cómo usar Cuentas Claras", `<div class="guide">
+    <p class="muted" style="margin:0 0 12px">Toca cada tema para ver los pasos.</p>
+    ${GUIDE.map(([i,t,body],k)=>`<details ${k===0?"open":""}><summary><span class="ico">${ic(i)}</span>${esc(t)}</summary><div class="gbody">${body}</div></details>`).join("")}
+    ${S.mode==="auth"?"":`<button class="btn ghost block" id="g-tour" style="margin-top:14px">${ic("sparkle")}Ver el recorrido rápido otra vez</button>`}
+  </div>`, b=>{
+    const t=b.querySelector("#g-tour"); if(t) t.onclick=()=>openTour(0);
+  });
 }
 
 /* ---------- install on the home screen ---------- */
@@ -849,7 +994,19 @@ function viewHome(){
   const hour = new Date().getHours();
   const hello = hour<12?"Buenos días":hour<19?"Buenas tardes":"Buenas noches";
   if(!S.demo && accs.length===0){
-    return topbar(hello) + `<div class="card"><div class="empty"><b>Empieza creando tus cuentas</b>Registra dónde está tu dinero: banco, efectivo o tarjeta. Luego escanea tu primera factura.</div><div class="row" style="justify-content:center"><button class="btn primary" id="quick-accts">${ic("plus")}Crear cuentas básicas</button><button class="btn ghost" data-go2="cuentas">Crear una a mano</button></div></div>`;
+    if(S.user && !S.loadedOnce) return topbar(hello) + `<div class="empty"><b>Cargando tus finanzas…</b></div>`;
+    const first=(S.user?.user_metadata?.name||"").trim().split(/\s+/)[0];
+    return topbar(hello) + `<div class="card" style="padding:22px">
+      <h2 style="font-family:var(--font-display);font-weight:600;font-size:22px">¡Bienvenido${first?", "+esc(first):""}!</h2>
+      <p class="muted" style="margin:6px 0 14px">Tu app está vacía y es solo tuya. Así empiezas:</p>
+      <div class="welcome-steps">
+        <div><span><b>Crea tus cuentas.</b> Dónde está tu dinero: banco, efectivo y tarjeta.</span></div>
+        <div><span><b>Anota lo que gastas</b> con el botón <b>+</b>, o toma foto a la factura.</span></div>
+        <div><span><b>Agrega tus deudas y metas</b> en <b>Más</b> para ver tu plan.</span></div>
+      </div>
+      <div class="row"><button class="btn primary" id="quick-accts">${ic("plus")}Crear mis cuentas básicas</button><button class="btn ghost" data-go2="cuentas">Crearlas a mano</button></div>
+      <button class="btn ghost block" id="w-guide" style="margin-top:12px">${ic("help")}Ver cómo funciona la app</button>
+    </div>`;
   }
   return topbar(hello, `<button class="btn primary sm" id="add-tx">${ic("plus")}Registrar</button>`) + demoBanner() + `
   <section class="hero" aria-label="Resumen">
@@ -1398,7 +1555,8 @@ function render(){
   on("#start-real",()=>startReal());
   on("#quick-accts",()=>startReal());
   on("#add-tx",()=>ensureReal(()=>openTx(null)));
-  on("#add-acct",()=>ensureReal(()=>openAcct(null)));
+  on("#add-acct",()=>ensureReal(()=>openAcct(null),false));
+  on("#w-guide",()=>openTour(0));
   on("#transfer",()=>ensureReal(openTransfer));
   on("#add-debt",()=>ensureReal(()=>openDebt(null)));
   on("#add-budget",()=>ensureReal(()=>openBudget(null)));
