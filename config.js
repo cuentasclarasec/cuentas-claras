@@ -4,5 +4,5 @@
    Si los dejas vacíos, la app funciona sin cuentas y guarda todo solo en este dispositivo. */
 window.CC_CONFIG = {
   supabaseUrl: "https://mumxhczwbolyjokqziue.supabase.co",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "sb_publishable_wUI8uflZmto0JqViikQQKA_Zo2vDNp2"
 };
