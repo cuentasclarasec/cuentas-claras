@@ -156,7 +156,12 @@ svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 12px;font-size:15px;min-width:0}
 .input:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .amount-input{font-family:var(--font-display);font-size:34px;font-weight:500;border:0;background:transparent;padding:4px 0;width:100%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.two>*{min-width:0}
+/* iPhone: date/time inputs keep a wide built-in size unless told otherwise */
+input.input[type="date"],input.input[type="month"],input.input[type="time"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px;text-align:left}
+input.input::-webkit-date-and-time-value{text-align:left;margin:0}
+select.input{min-width:0;max-width:100%;min-height:46px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border-radius:12px;padding:3px}
 .seg button{border:0;background:transparent;border-radius:10px;padding:9px;font-weight:700;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
@@ -700,7 +705,16 @@ async function startReal(){
 
 /* ---------- navigation ---------- */
 const NAV = [["home","Inicio","home"],["movs","Movimientos","list"],["cuentas","Cuentas","wallet"],["deudas","Deudas","debt"],["plan","Plan de deudas","flag"],["metas","Metas de ahorro","piggy"],["presupuestos","Presupuestos","target"],["reportes","Reportes","report"]];
-function go(v){ if(v!==S.view){ S.view=v; try{ history.pushState(null,"","#"+v); }catch{} } render(); window.scrollTo({top:0}); }
+function go(v){
+  if(v!==S.view){ S.view=v;
+    try{
+      // coming from a just-closed window (e.g. Más): reuse its history entry instead of stepping back over the new page
+      if(sheetHist && !$("#sheet-root").firstChild){ sheetHist=false; history.replaceState(null,"","#"+v); }
+      else history.pushState(null,"","#"+v);
+    }catch{}
+  }
+  render(); window.scrollTo({top:0});
+}
 function renderNav(){
   const cur=S.view;
   $("#rail").innerHTML = `<div class="brand"><div class="mark">${ic("sparkle",'style="color:var(--hero-gold);width:18px;height:18px"')}</div><b>Cuentas Claras</b></div>` +
@@ -1922,7 +1936,7 @@ window.addEventListener("popstate",()=>{
   if(sheetHist){ sheetHist=false; $("#sheet-root").innerHTML=""; return; }
   const v=(location.hash||"#home").slice(1); if(NAV.some(n=>n[0]===v) && v!==S.view){ S.view=v; render(); }
 });
-window.addEventListener("hashchange",()=>{ const v=location.hash.slice(1); if(v && v!==S.view && NAV.some(n=>n[0]===v)){ S.view=v; render(); } });
+window.addEventListener("hashchange",()=>{ if(sheetHist) return; const v=location.hash.slice(1); if(v && v!==S.view && NAV.some(n=>n[0]===v)){ S.view=v; render(); } });
 const ACTIONS={"nuevo-gasto":()=>openTx(null,"gasto"),"nuevo-ingreso":()=>openTx(null,"ingreso"),"escanear":openScan,"agregar":openQuick};
 const act=ACTIONS[h];
 render();
