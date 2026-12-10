@@ -956,6 +956,7 @@ function viewPlan(){
       <div><span>Ahorras en intereses</span><b class="num">${anyRate?esc(money(Math.max(0,intSaved))):"Pon la tasa"}</b></div>
     </div>
   </section>
+  <div class="banner"><span><b>¿Te llega dinero extra?</b> Décimo, bonos o utilidades. Agrégalo y el plan lo usa para pagar tus deudas.</span><button class="btn primary sm" id="plan-extra-top">${ic("plus")}Agregar ingreso extra</button></div>
   <div class="card"><div class="row between"><h3>Qué pagar este mes</h3><span class="pill gold" style="text-transform:capitalize">${esc(monthLabel(cm))}</span></div>
     ${extraNow?`<p class="muted" style="margin:6px 0 0;font-size:13.5px">Este mes incluye ${esc(money(extraNow))} de ingresos extra.</p>`:""}
     <div class="list" style="margin-top:6px">${ds.map(d=>{ const pay=r2(now.pays[d.id]||0); const done=paidThisMonth(d.id); const ex=r2(pay-Math.max(0,num(d.payment)-done)); const fin=byId[d.id]?.done===cm; return `<div class="tx" style="cursor:default"><div class="badge" style="background:${d.id===target?.id?"var(--gold)":"var(--accent)"}">${esc(initials(d.name))}</div><div class="meta"><b>${esc(d.name)}</b><span>${pay<=0?(done?"Ya pagaste "+esc(money(done))+" este mes":"Nada este mes"):ex>0.005?"Cuota "+esc(money(pay-ex))+" + extra "+esc(money(ex)):"Solo la cuota"}${fin?" · ¡la terminas!":""}${done&&pay>0?" · ya pagaste "+esc(money(done)):""}</span></div>${pay>0?`<button class="btn primary sm" data-pay="${esc(d.id)}">Pagar ${esc(money(pay))}</button>`:`<span class="pill good">Listo</span>`}</div>`; }).join("")}</div>
@@ -1084,6 +1085,7 @@ function render(){
   on("#plan-edit",()=>ensureReal(openPlan));
   on("#plan-edit2",()=>ensureReal(openPlan));
   on("#plan-extra",()=>ensureReal(()=>openExtra(null)));
+  on("#plan-extra-top",()=>ensureReal(()=>openExtra(null)));
   on("#plan-notify",async()=>{ try{ const r=await Notification.requestPermission(); if(r==="granted"){ toast("Listo. Te avisaremos de tus pagos."); notifyDues(); } }catch{} render(); });
   v.querySelectorAll("[data-extra]").forEach(e=>e.onclick=()=>ensureReal(()=>openExtra(Number(e.dataset.extra))));
   v.querySelectorAll("[data-strat]").forEach(e=>e.onclick=()=>ensureReal(()=>savePlan({strategy:e.dataset.strat})));
